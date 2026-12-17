@@ -1,0 +1,15 @@
+---
+// The bare address "/" sends visitors to /pt/ or /en/, based on their browser's language.
+// Browsers send codes like "pt-PT", "pt-BR" or "en-GB"; we only look at the part before the dash.
+import { defaultLang, isLang } from '../i18n/ui';
+
+export const prerender = false;
+
+const header = Astro.request.headers.get('accept-language') ?? '';
+const firstMatch = header
+  .split(',')
+  .map((part) => part.split(';')[0].trim().toLowerCase().split('-')[0])
+  .find(isLang);
+const lang = firstMatch ?? defaultLang;
+return Astro.redirect(`/${lang}/`, 302);
+---

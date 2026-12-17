@@ -1,0 +1,23 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { languages, type Lang, useTranslations } from '../../i18n/ui';
+
+// Build one static page per language: /en/ and /pt/
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+---
+
+<Layout lang={lang}>
+  <section class="py-16 text-center">
+    <p class="text-6xl" aria-hidden="true">🐶 🐱</p>
+    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">{t('home.title')}</h1>
+    <p class="mx-auto mt-4 max-w-xl text-lg">{t('home.intro')}</p>
+    <p class="mt-8 inline-block rounded-full bg-amber-200 px-4 py-2 text-sm font-medium">
+      {t('home.comingSoon')}
+    </p>
+  </section>
+</Layout>
