@@ -68,6 +68,7 @@ The old Notion fields were Type, Title, Image, Image2, About, Sex, Weight, DOB, 
 - `neutered`, `vaccinated`, `microchipped`: boolean
 - `special_needs` (short text, optional)
 - `about_en`, `about_pt`, `about_pt_reviewed` (boolean)
+- `canil_ref`: the kennel's own animal number, so an animal can be matched to the kennel's own records. Internal only, never shown publicly.
 - `kennel_location` (internal only, never shown publicly)
 - `date_in`, `adopted_date`
 - `featured` (boolean, for "urgent / longest waiting")
@@ -77,7 +78,20 @@ The old Notion fields were Type, Title, Image, Image2, About, Sex, Weight, DOB, 
 
 **site_texts**: shared texts that appear on many pages (mission, how to adopt, volunteering, donation details) in English and Portuguese, editable by admins.
 
-**admins**: which Google accounts may sign in, with a `role` of editor (can add and edit) or publisher (can also publish and delete).
+**admins**: which Google accounts may sign in. There are only one or two admins at the moment (Holly, and maybe one helper later). Every admin can do everything: add, edit, publish and delete. No role system for now.
+
+## Privacy and the kennel's spreadsheet
+
+- The kennel keeps a master spreadsheet with **very sensitive information** (personal data and private comments). It must **never** go into this repo, the database, a commit, a log, or any AI tool. Never ask for it, and never write code that reads it.
+- This site only holds what is needed to rehome animals. The volunteers enter it themselves.
+- Internal fields (`canil_ref`, `kennel_location`) are visible to signed-in admins only, enforced by RLS. They must never appear in public pages, the public API or Open Graph tags.
+
+## Incomplete data is normal
+
+Animals often arrive with information missing (no age, no weight, unknown behaviour with cats, no good photo yet). So:
+- **Every field is optional except `name` and `species`.** An animal can be saved as `draft` with just those.
+- To **publish** an animal (set it to `available`) it also needs at least one photo and some `about_en` text. The admin form shows clearly what is still missing.
+- Public pages hide empty fields gracefully. They never show "unknown" or "null". Filters treat `unknown` as its own option, or ignore it.
 
 ## Pages
 
