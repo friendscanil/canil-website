@@ -1,0 +1,10 @@
+---
+// The bare address "/" sends visitors to /pt/ or /en/, based on their browser's language.
+import { defaultLang, isLang } from '../i18n/ui';
+
+export const prerender = false;
+
+const preferred = Astro.preferredLocale;
+const lang = isLang(preferred) ? preferred : defaultLang;
+return Astro.redirect(`/${lang}/`, 302);
+---

@@ -1,0 +1,24 @@
+{
+  "name": "canil-website",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "generate-types": "cf workers types",
+    "deploy": "cf deploy",
+    "deploy:preview": "cf previews deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "cf": "^1.1.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
