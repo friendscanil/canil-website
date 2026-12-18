@@ -1,0 +1,45 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { ADMIN_EMAIL_DOMAIN } from '../../lib/auth';
+
+export const prerender = false;
+
+const error = Astro.url.searchParams.get('error');
+const signedOut = Astro.url.searchParams.has('signed_out');
+---
+
+<AdminLayout title="Sign in">
+  <h1 class="text-2xl font-bold">Volunteer sign-in</h1>
+  <p class="mt-2 text-stone-600">
+    Use your <strong>@{ADMIN_EMAIL_DOMAIN}</strong> Google account.
+  </p>
+
+  {
+    error === 'domain' && (
+      <p role="alert" class="mt-6 rounded-lg bg-red-100 p-3 text-red-800">
+        That Google account isn't allowed. Please sign in with your @{ADMIN_EMAIL_DOMAIN} account.
+      </p>
+    )
+  }
+  {
+    error === 'failed' && (
+      <p role="alert" class="mt-6 rounded-lg bg-red-100 p-3 text-red-800">
+        Signing in didn't work. Please try again.
+      </p>
+    )
+  }
+  {
+    signedOut && (
+      <p class="mt-6 rounded-lg bg-green-100 p-3 text-green-800">You are signed out.</p>
+    )
+  }
+
+  <form method="post" action="/auth/google" class="mt-8">
+    <button
+      type="submit"
+      class="w-full rounded-xl bg-stone-900 px-4 py-4 text-lg font-semibold text-white active:bg-stone-700"
+    >
+      Sign in with Google
+    </button>
+  </form>
+</AdminLayout>

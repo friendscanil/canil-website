@@ -10,11 +10,9 @@ export default defineConfig({
   i18n: {
     locales: ['en', 'pt'],
     defaultLocale: 'en',
-    routing: {
-      prefixDefaultLocale: true,
-      // The bare "/" page (src/pages/index.astro) picks the visitor's language itself.
-      redirectToDefaultLocale: false,
-    },
+    // We handle language routing ourselves: public pages live in src/pages/[lang]/,
+    // "/" picks a language (src/pages/index.astro), and /admin is English-only.
+    routing: 'manual',
   },
 
   vite: {

@@ -1,0 +1,23 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+export const prerender = false;
+
+// src/middleware.ts only lets signed-in admins get here.
+const admin = Astro.locals.admin!;
+---
+
+<AdminLayout title="Admin">
+  <h1 class="text-2xl font-bold">Hello{admin.name ? `, ${admin.name.split(' ')[0]}` : ''} 👋</h1>
+  <p class="mt-2 text-stone-600">Signed in as <strong>{admin.email}</strong></p>
+
+  <p class="mt-8 rounded-lg bg-amber-100 p-3">
+    The animal list and the add-an-animal form will appear here soon.
+  </p>
+
+  <form method="post" action="/auth/signout" class="mt-8">
+    <button type="submit" class="w-full rounded-xl border border-stone-400 px-4 py-3 font-medium">
+      Sign out
+    </button>
+  </form>
+</AdminLayout>
