@@ -111,14 +111,23 @@ Admin (`/admin`, mobile-first):
 
 Every animal page needs good **Open Graph tags** (photo, name, first line of the story) so links shared on WhatsApp, Facebook and Instagram look good. This matters a lot for adoptions.
 
+## Moving away from Notion (one-time migration)
+
+The animals currently live in a public Notion database. **Notion will not be used after go-live.** The import from Notion is a temporary migration tool, not a sync:
+- A script in `scripts/import-notion/` reads the Notion database through the Notion API (`NOTION_TOKEN` in `.env.local`, never committed). It downloads every photo straight away, because Notion file links expire, and uploads them to R2.
+- It matches animals on their Notion page ID (`notion_id`, a temporary column), so it can be run again without creating duplicates.
+- Field mapping: Title → name, Type → species, Sex → sex, Image/Image2 → photos, About → about_en, Weight → weight_kg, DOB → birth_date, Location → kennel_location, Date In → date_in, AdoptedDate → adopted_date. Status PUBLISHED → available. Animals in the "Adopted!" view → adopted. Anything else → draft.
+- Run it now to fill the site with real data. Run it once more at go-live, after the volunteers stop editing Notion. After that, delete the script, the `notion_id` column and the Notion integration.
+
 ## Roadmap (do in this order)
 
 1. Skeleton: Astro app, Supabase connection, Google sign-in for admins, deploy to Cloudflare *(Michiel)*
-2. Database tables + RLS + photo storage
-3. Admin: add/edit animal with photos, status switch
+2. Database tables + RLS + photo storage in R2
+3. Import the existing animals from Notion (see above)
 4. Public: overview with filters + animal detail page
-5. Import the existing animals from the Notion export (CSV + images)
+5. Admin: add/edit animal with photos, status switch
 6. Portuguese: translations of the interface + auto-translation of `about`
 7. Adopted page, donate page, other content pages
 8. Design and polish *(only after everything above works with real data)*
-9. Later: online donations and per-animal sponsorship (Stripe), once the association's paperwork is in order
+9. Go-live: final Notion import, switch the domain, archive and unpublish Notion
+10. Later: online donations and per-animal sponsorship (Stripe), once the association's paperwork is in order
