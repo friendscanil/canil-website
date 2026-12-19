@@ -9,6 +9,8 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 6 | Online donations: which provider (Stripe Payment Link preferred) and the link itself. Michiel sets up the account. Until then the Donate button shows a placeholder and the bank details work as they do now. | Michiel | Donate page (step 8) |
 | 7 | A shared email address for cat enquiries, after talking to Mandy. Until then, use Mandy's current address from the old site. | Michiel, with Mandy | Before go-live |
 | 3 | Check who has access to the Canva design (Holly has access, confirm who else). | Holly | Before go-live |
+| 9 | Fonts: pick one free look-alike each for headings (Super Plants), menu/accents (Black Mango) and body text (Agrandir). Compare them on `/design/fonts`. | Michiel and Holly | Design direction (step 4) |
+| 10 | Logo and illustrations as SVG: check the traced SVGs on `/design/logos`, and export proper SVGs from Canva if they're not good enough. | Holly | Design direction (step 4) |
 
 ## Decided
 

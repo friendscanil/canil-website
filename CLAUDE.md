@@ -61,6 +61,29 @@ This is a **complete replacement** of friendscanilportimao.com, not just an anim
    - Every animal page has a clear way back to the list it came from, with the filters kept.
 2. **The animal list and animal pages use the same style as the rest of the site**: same fonts, colours, rounded photo cards and illustrations. They must not look like a separate tool (as the Notion pages do now). The polaroid cards of "Dogs of the moment" are a good starting point for the animal cards.
 
+## Brand: colours, fonts, logo
+
+**Colours** (measured on the old site; use these exact values, as Tailwind theme colours):
+
+| Name | Hex | Use |
+|---|---|---|
+| beige | `#DFD9CE` | main background |
+| cream | `#F2F1EB` | light sections |
+| red | `#FA373C` | accents and buttons (Donate) |
+| near-black | `#0F1015` | dark sections |
+| black | `#000000` | text |
+| white | `#FFFFFF` | text on dark sections and on red |
+
+**Fonts.** The Canva site uses **Super Plants** (headings: rounded, bubbly, heavy), **Black Mango** (menu and elegant accents) and **Agrandir** (body text). These are probably not licensed for use on a website, and the site must stay free, so we use **free Google Fonts look-alikes**, self-hosted from our own site (no requests to Google from visitors). The candidates are compared on `/design/fonts` (temporary page); Michiel and Holly choose (open question #9). Until then, keep using the system fonts.
+
+| Canva font | Role | Free candidates |
+|---|---|---|
+| Super Plants | headings, logo-style titles | Bagel Fat One · Titan One · Fredoka (bold) · Sniglet (extra bold) |
+| Black Mango | menu, elegant accents | Fraunces · Playfair Display · DM Serif Display · Gloock |
+| Agrandir | body text | Plus Jakarta Sans · DM Sans · Outfit · Manrope |
+
+**Logo and illustrations** are in `public/brand/`, as PNGs for now: `logo-white.png` (dog + cat + name, white, for dark or photo backgrounds), `logo-heart-red.png` (heart with a cat and dog profile; has empty space below, crop before use) and `illustration-cat-on-back.png` (black line drawing). Each also has a **traced SVG** next to it (same name, `.svg`), single colour with `fill="currentColor"`, so it can be shown in white, black or red: inline it, or use it as a CSS mask. The SVGs are cropped to the drawing; the PNGs are the untouched originals and stay as a fallback. Compare them on `/design/logos` (temporary page). **Holly will export proper SVG versions from Canva later**; switch to those when they arrive. Photos from the old site are in `content/photos/` (see the README there).
+
 ## Budget: free to run
 
 The association lives on donations, and that money is for the animals. **The running cost of this site must stay at €0 a month**, apart from the domain name.
