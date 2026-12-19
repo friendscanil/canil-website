@@ -26,10 +26,10 @@ begin
       raise exception 'FAIL: slug was not generated from the name';
     end if;
 
-    -- Publishing rule: no story -> refused
+    -- Publishing rule: no photo -> refused (a story is optional)
     begin
-      update public.animals set status = 'available' where id = '00000000-0000-0000-0000-000000000001';
-      raise exception 'FAIL: published an animal without a story';
+      update public.animals set status = 'available' where id = '00000000-0000-0000-0000-000000000003';
+      raise exception 'FAIL: published an animal without a photo';
     exception when check_violation then null;
     end;
 
@@ -37,7 +37,7 @@ begin
     set local role anon;
     perform set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-    if (select count(*) from public.animals where name like 'Test %') <> 1 then
+    if (select count(*) from public.animals where id::text like '00000000-0000-0000-0000-00000000000_') <> 1 then
       raise exception 'FAIL: visitor should see only the published test animal';
     end if;
     if (select count(*) from public.animal_photos where storage_path like 'test/%') <> 1 then
@@ -68,7 +68,7 @@ begin
     perform set_config('request.jwt.claims',
       '{"role":"authenticated","email":"someone@capitalv.org"}', true);
 
-    if (select count(*) from public.animals where name like 'Test %') <> 1 then
+    if (select count(*) from public.animals where id::text like '00000000-0000-0000-0000-00000000000_') <> 1 then
       raise exception 'FAIL: non-admin should see only published animals';
     end if;
     if (select count(*) from public.animal_internal) <> 0 then
@@ -96,7 +96,7 @@ begin
     perform set_config('request.jwt.claims',
       '{"role":"authenticated","email":"Test-Admin@friendscanilportimao.com"}', true);
 
-    if (select count(*) from public.animals where name like 'Test %') <> 3 then
+    if (select count(*) from public.animals where id::text like '00000000-0000-0000-0000-00000000000_') <> 3 then
       raise exception 'FAIL: admin should see all test animals, including drafts';
     end if;
     if (select canil_ref from public.animal_internal

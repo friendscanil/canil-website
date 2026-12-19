@@ -34,3 +34,6 @@ worker-configuration.d.ts
 
 # Supabase CLI scratch files
 supabase/.temp/
+
+# Notion import reports (contain internal kennel locations)
+scripts/import-notion/reports/
