@@ -171,7 +171,7 @@ The old Notion fields were Type, Title, Image, Image2, About, Sex, Weight, DOB, 
 
 Animals often arrive with information missing (no age, no weight, unknown behaviour with cats, no good photo yet). So:
 - **Every field is optional except `name` and `species`.** An animal can be saved as `draft` with just those.
-- To **publish** an animal (set it to `available`) it also needs at least one photo and some `about_en` text. The admin form shows clearly what is still missing.
+- To **publish** an animal (set it to `available`, `reserved` or `fostered`) it also needs **at least one photo**. A story (`about_en`) is optional. The admin form shows clearly what is still missing.
 - Public pages hide empty fields gracefully. They never show "unknown" or "null". Filters treat `unknown` as its own option, or ignore it.
 
 ## Pages
