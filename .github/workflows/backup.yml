@@ -1,0 +1,66 @@
+# Every night, back up the database to a private R2 bucket, because Supabase's
+# free plan has no backups. Old backups are removed by a 30-day rule on the bucket.
+# How to restore: see "Database backups" in README.md.
+name: Back up database
+
+on:
+  schedule:
+    - cron: '23 2 * * *' # every night at 02:23 UTC
+  workflow_dispatch: # "Run workflow" button, for testing
+  push: # TEMPORARY: test on this branch before merging
+    branches: [database-backups]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_YES: '1' # the Supabase CLI asks before touching a hosted database; a dump only reads
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the Supabase CLI (from package.json)
+        run: npm ci && npx supabase --version
+
+      - name: Dump roles, schema and data
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Set the repository secret SUPABASE_DB_URL"; exit 1; }
+          mkdir backup
+          npx supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          npx supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          # Leave out sign-in sessions and one-time tokens: they act like keys and are
+          # not needed after a restore (people simply sign in again).
+          npx supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql \
+            -x auth.sessions,auth.refresh_tokens,auth.one_time_tokens,auth.flow_state,auth.mfa_amr_claims,auth.mfa_challenges,auth.mfa_factors,auth.saml_relay_states,auth.audit_log_entries
+          for f in roles schema data; do test -s "backup/$f.sql" || { echo "::error::backup/$f.sql is empty"; exit 1; }; done
+          grep -q "public.animals" backup/schema.sql || { echo "::error::schema.sql has no animals table"; exit 1; }
+          ls -l backup
+
+      - name: Pack and upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BACKUP_BUCKET }}
+        run: |
+          test -n "$R2_ACCOUNT_ID" && test -n "$R2_BUCKET" && test -n "$AWS_ACCESS_KEY_ID" || { echo "::error::Set the R2 backup secrets and the R2_BACKUP_BUCKET variable"; exit 1; }
+          name="canil-db-$(date -u +%Y-%m-%d-%H%M).tar.gz"
+          tar -czf "$name" -C backup roles.sql schema.sql data.sql
+          aws s3 cp "$name" "s3://$R2_BUCKET/database/$name" \
+            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          echo "Uploaded $name ($(du -h "$name" | cut -f1)) to $R2_BUCKET/database/"
