@@ -49,7 +49,7 @@ const limitArg = args.indexOf('--limit');
 const LIMIT = limitArg >= 0 ? Number(args[limitArg + 1]) : Infinity;
 
 type Species = 'dog' | 'cat';
-type Status = 'draft' | 'available' | 'adopted';
+type Status = 'draft' | 'available' | 'adopted' | 'deceased';
 
 interface Animal {
   notionId: string;
@@ -72,14 +72,28 @@ const warn = (animal: string, text: string) => warnings.push(`${animal}: ${text}
 
 // ---------------------------------------------------------------- reading Notion
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Wait as long as Notion asks (or a growing pause) when it says "too many requests". */
+const retryDelay = (response: Response, attempt: number) =>
+  Math.max(Number(response.headers.get('retry-after') ?? 0) * 1000, 15_000 * attempt);
+
 async function notion(path: string, body: unknown) {
-  const response = await fetch(`${NOTION_SITE}/api/v3/${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw new Error(`Notion ${path} answered ${response.status}`);
-  return response.json() as Promise<any>;
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(`${NOTION_SITE}/api/v3/${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (response.ok) return response.json() as Promise<any>;
+    if ((response.status === 429 || response.status >= 500) && attempt < 6) {
+      const wait = retryDelay(response, attempt);
+      console.log(`  Notion is busy (${response.status}), waiting ${Math.round(wait / 1000)}s…`);
+      await sleep(wait);
+      continue;
+    }
+    throw new Error(`Notion ${path} answered ${response.status}`);
+  }
 }
 
 async function readNotionRows() {
@@ -162,6 +176,8 @@ function toAnimal(row: any): Animal | null {
 
   const about = text(p[PROP.about]).trim() || null;
   const location = text(p[PROP.location]).trim() || null;
+  // Decided 2026-12-19: "deceased" as a Notion location means the animal died. Keep it, but hidden.
+  if (/deceased/i.test(location ?? '')) status = 'deceased';
 
   return {
     notionId: row.id,
@@ -187,10 +203,11 @@ async function downloadPhoto(ref: string, blockId: string): Promise<Buffer> {
     `${NOTION_SITE}/image/${encodeURIComponent(ref)}` +
     `?table=block&id=${blockId}&spaceId=${SPACE_ID}&width=2000&cache=v2`;
   for (let attempt = 1; ; attempt++) {
+    await sleep(300); // be gentle: one photo at a time, with a short pause
     const response = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } });
     if (response.ok) return Buffer.from(await response.arrayBuffer());
-    if (attempt >= 3) throw new Error(`photo download answered ${response.status}`);
-    await new Promise((r) => setTimeout(r, 2000 * attempt));
+    if (attempt >= 5) throw new Error(`photo download answered ${response.status}`);
+    await sleep(response.status === 429 ? retryDelay(response, attempt) : 2000 * attempt);
   }
 }
 
@@ -221,11 +238,10 @@ async function main() {
     `# Notion import report (${WRITE ? 'IMPORT' : 'practice run'}, ${new Date().toISOString().slice(0, 16)})`,
     '',
     `Rows in Notion: ${rows.length}. Animals to import: ${animals.length} (dogs ${count((a) => a.species === 'dog')}, cats ${count((a) => a.species === 'cat')}).`,
-    `Status: available ${byStatus('available')}, adopted ${byStatus('adopted')}, draft ${byStatus('draft')}.`,
+    `Status: available ${byStatus('available')}, adopted ${byStatus('adopted')}, draft ${byStatus('draft')}, deceased ${byStatus('deceased')}.`,
     `Photos: ${animals.reduce((n, a) => n + a.photos.length, 0)}. Without any photo: ${count((a) => a.photos.length === 0)} (adopted ${count((a) => a.photos.length === 0 && a.status === 'adopted')}, draft ${count((a) => a.photos.length === 0 && a.status === 'draft')}).`,
     `Location "deceased", by Notion status: ${JSON.stringify(Object.fromEntries(['PUBLISHED', 'PUBLISHED | adopted 🎉', 'DRAFT'].map((s) => [s, count((a) => /deceased/i.test(a.location ?? '') && a.notionStatus === s)])))}.`,
     `Missing: story ${count((a) => !a.about)}, sex ${count((a) => a.sex === 'unknown')}, weight ${count((a) => a.weightKg === null)}, date of birth ${count((a) => !a.birthDate)}, date in ${count((a) => !a.dateIn)}, adopted date (adopted animals) ${count((a) => a.status === 'adopted' && !a.adoptedDate)}.`,
-    `Location "deceased" in Notion: ${count((a) => /deceased/i.test(a.location ?? ''))} (imported with their Notion status; see the report).`,
     '',
     '## Notes per animal',
     ...warnings.map((w) => `- ${w}`),

@@ -195,9 +195,9 @@ Every animal page needs good **Open Graph tags** (photo, name, first line of the
 ## Moving away from Notion (one-time migration)
 
 The animals currently live in a public Notion database. **Notion will not be used after go-live.** The import from Notion is a temporary migration tool, not a sync:
-- A script in `scripts/import-notion/` reads the Notion database through the Notion API (`NOTION_TOKEN` in `.env.local`, never committed). It downloads every photo straight away, because Notion file links expire, and uploads them to R2.
+- A script in `scripts/import-notion/` reads the Notion database from its **public page** (catwalk.notion.site, the same data anyone sees in a browser), so it needs no Notion login or token. Run `npm run import:notion` for a practice report, add `-- --write` to import. Reports go to `scripts/import-notion/reports/` (not committed: they contain kennel locations). It downloads every photo straight away, because Notion file links expire, and uploads them to R2.
 - It matches animals on their Notion page ID (`notion_id`, a temporary column), so it can be run again without creating duplicates.
-- Field mapping: Title → name, Type → species, Sex → sex, Image/Image2 → photos, About → about_en, Weight → weight_kg, DOB → birth_date, Location → kennel_location, Date In → date_in, AdoptedDate → adopted_date. Status PUBLISHED → available. Animals in the "Adopted!" view → adopted. Anything else → draft.
+- Field mapping: Title → name, Type → species, Sex → sex, Image/Image2 → photos, About → about_en, Weight → weight_kg, DOB → birth_date, Location → kennel_location, Date In → date_in, AdoptedDate → adopted_date. Status PUBLISHED → available (draft if it has no photo). Status "PUBLISHED | adopted 🎉" (the "Adopted!" view) → adopted. Location "deceased" → deceased (hidden). Anything else → draft. A weight of 0 means empty.
 - Run it now to fill the site with real data. Run it once more at go-live, after the volunteers stop editing Notion. After that, delete the script, the `notion_id` column and the Notion integration.
 
 ## Roadmap (do in this order)
