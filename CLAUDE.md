@@ -74,13 +74,9 @@ This is a **complete replacement** of friendscanilportimao.com, not just an anim
 | black | `#000000` | text |
 | white | `#FFFFFF` | text on dark sections and on red |
 
-**Fonts.** The Canva site uses **Super Plants** (headings: rounded, bubbly, heavy), **Black Mango** (menu and elegant accents) and **Agrandir** (body text). These are probably not licensed for use on a website, and the site must stay free, so we use **free Google Fonts look-alikes**, self-hosted from our own site (no requests to Google from visitors). The candidates are compared on `/design/fonts` (temporary page); Michiel and Holly choose (open question #9). Until then, keep using the system fonts.
-
-| Canva font | Role | Free candidates |
-|---|---|---|
-| Super Plants | headings, logo-style titles | Bagel Fat One · Titan One · Fredoka (bold) · Sniglet (extra bold) |
-| Black Mango | menu, elegant accents | Fraunces · Playfair Display · DM Serif Display · Gloock |
-| Agrandir | body text | Plus Jakarta Sans · DM Sans · Outfit · Manrope |
+**Fonts** (decided 2026-12-19, open questions #9 and #11):
+- **Headings: Super Plants**, the logo font. It is part of the brand (logo, t-shirts, print), so we keep it. It will be self-hosted as `public/fonts/super-plants.woff2` with its licence file next to it, **but only once its licence is confirmed to allow web use** (open question #11). Until then, use a bold system font for headings and never load Super Plants from a third-party site.
+- **Menu/accents and body text**: the Canva fonts Black Mango and Agrandir are replaced with **free Google Fonts** that sit well next to Super Plants. Michiel and Holly pick one pairing on `/design/fonts` (temporary page). The chosen fonts are **self-hosted** on our own site (no requests to Google from visitors).
 
 **Logo and illustrations** are in `public/brand/`, as PNGs for now: `logo-white.png` (dog + cat + name, white, for dark or photo backgrounds), `logo-heart-red.png` (heart with a cat and dog profile; has empty space below, crop before use) and `illustration-cat-on-back.png` (black line drawing). Each also has a **traced SVG** next to it (same name, `.svg`), single colour with `fill="currentColor"`, so it can be shown in white, black or red: inline it, or use it as a CSS mask. The SVGs are cropped to the drawing; the PNGs are the untouched originals and stay as a fallback. Compare them on `/design/logos` (temporary page). **Holly will export proper SVG versions from Canva later**; switch to those when they arrive. Photos from the old site are in `content/photos/` (see the README there).
 

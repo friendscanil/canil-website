@@ -9,7 +9,8 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 6 | Online donations: which provider (Stripe Payment Link preferred) and the link itself. Michiel sets up the account. Until then the Donate button shows a placeholder and the bank details work as they do now. | Michiel | Donate page (step 8) |
 | 7 | A shared email address for cat enquiries, after talking to Mandy. Until then, use Mandy's current address from the old site. | Michiel, with Mandy | Before go-live |
 | 3 | Check who has access to the Canva design (Holly has access, confirm who else). | Holly | Before go-live |
-| 9 | Fonts: pick one free look-alike each for headings (Super Plants), menu/accents (Black Mango) and body text (Agrandir). Compare them on `/design/fonts`. | Michiel and Holly | Design direction (step 4) |
+| 9 | Fonts: pick the menu/body pairing (free Google Fonts) to go with Super Plants. Compare them on `/design/fonts`. | Michiel and Holly | Design direction (step 4) |
+| 11 | Super Plants licence for web use. The designer's own site (allsuperfont.com) no longer works, and the only statement found is FontSpace's "Free for personal use & commercial use", which says nothing about web embedding. Get the licence file in the download, or written permission from the designer; if web use isn't allowed, Michiel buys a licence. Don't self-host it before this is settled. | Michiel | Before Super Plants goes on the site |
 | 10 | Logo and illustrations as SVG: check the traced SVGs on `/design/logos`, and export proper SVGs from Canva if they're not good enough. | Holly | Design direction (step 4) |
 
 ## Decided
@@ -21,6 +22,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 5 | When does Notion stop? | When the new site is finished: final import, then go-live. | 2026-12-19 |
 | 4 | Menu and page structure | Go with the proposal below for now. It can still change later. | 2026-12-19 |
 | 8 | Online donations wanted? | Yes: a Donate button that opens an online payment link (Stripe or similar), next to the bank details. No payment code on our own site: an external hosted link only. | 2026-12-19 |
+| 9a | Fonts | Keep **Super Plants** for headings (the logo font, part of the brand), self-hosted once its licence is confirmed (#11). Replace Black Mango (menu) and Agrandir (body) with free Google Fonts that fit next to it; the pairing is chosen in #9. | 2026-12-19 |
 
 ## Menu and pages (decision #4, can still change)
 
