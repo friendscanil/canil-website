@@ -12,7 +12,7 @@ This site is built by **Michiel and Holly together**, on Michiel's Mac and Michi
 - Before anything big (a new page, a database change, installing a package, deleting files), **say what you plan to do and ask first**.
 - If her request is unclear, ask one question rather than guessing.
 - When something fails, explain the cause simply and fix it. Don't hand her a stack trace.
-- When something touches accounts, secrets, billing, DNS or the production database, stop and say that Michiel needs to do or approve it.
+- Make changes in GitHub, Supabase and Cloudflare yourself with their command-line tools, not by asking Michiel to click in dashboards. Only stop and ask Michiel for the things listed under "Working with GitHub, Supabase and Cloudflare" below.
 
 ## What we are building
 
@@ -113,6 +113,25 @@ Decisions that still have to be made are in `content/open-questions.md`. Check i
 6. Never put secrets (API keys, passwords) in code or commits. They live in `.env.local` (not committed) and in the Cloudflare and GitHub settings.
 7. Keep it simple. Prefer fewer dependencies and boring, well-known solutions.
 8. Images: resize and compress on upload (max ~1600px wide, WebP) so phone photos don't fill storage or slow the site down.
+
+## Working with GitHub, Supabase and Cloudflare
+
+**Do it yourself with the CLIs; don't send Michiel to dashboards.** Michiel is logged in on this Mac to:
+- GitHub: `gh`
+- Supabase: `npx supabase`
+- Cloudflare: `npx cf` (or `npx wrangler`)
+
+Use them for repository settings, secrets and variables, Actions runs, buckets, Workers settings and Supabase configuration. If a CLI says it isn't logged in, ask Michiel to log in once (e.g. `npx supabase login`, `npx cf login`) instead of doing the change by hand.
+
+**Only ask Michiel first for:**
+- **Billing and plans**: anything that costs money or changes a plan or subscription.
+- **Google Cloud Console**: creating or changing the Google OAuth client.
+- **Anything destructive**: deleting projects, buckets, data or files in storage, or force-pushing to `main`.
+
+The rules below still apply:
+- Never print, log or commit secret values. Set them straight from `.env.local` or the CLI's own prompt.
+- Only the DEV Supabase project is changed from here. Production changes go through migrations (rule 3).
+- Database changes go in migration files (rule 4).
 
 ## Data model (starting point)
 
