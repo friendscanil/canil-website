@@ -9,7 +9,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 6 | Online donations: which provider (Stripe Payment Link preferred) and the link itself. Michiel sets up the account. Until then the Donate button shows a placeholder and the bank details work as they do now. | Michiel | Donate page (step 8) |
 | 7 | A shared email address for cat enquiries, after talking to Mandy. Until then, use Mandy's current address from the old site. | Michiel, with Mandy | Before go-live |
 | 3 | Check who has access to the Canva design (Holly has access, confirm who else). | Holly | Before go-live |
-| 9 | Fonts: pick the menu/body pairing (free Google Fonts) to go with Super Plants. Compare them on `/design/fonts`. | Michiel and Holly | Design direction (step 4) |
+| 12 | Buy web licences for **Black Mango** (Creativemedialab, e.g. MyFonts or Design Cuts) and **Agrandir** (Pangram Pangram). Paid once, roughly €50–60 together; check that each licence covers a website and its page views. Put the `.woff2` files and licences in `public/fonts/`; until then the free stand-ins Fraunces and DM Sans are used. | Michiel | Before go-live |
 | 11 | Super Plants licence for web use. **We assume it's licensed and already use it** (decided 2026-12-19; it's on the old site too), but it must be confirmed before go-live. What we found is in `public/fonts/super-plants-LICENSE.md`: the designer's FontSpace page says "Free for personal use & commercial use", but nothing explicit about websites, and the designer's own site is gone. Get written confirmation from the designer (FontSpace Contact link) or buy a licence, and put it in that file. | Michiel | **Before go-live** |
 | 10 | Logo and illustrations as SVG: check the traced SVGs on `/design/logos`, and export proper SVGs from Canva if they're not good enough. | Holly | Design direction (step 4) |
 
@@ -23,6 +23,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 4 | Menu and page structure | Go with the proposal below for now. It can still change later. | 2026-12-19 |
 | 8 | Online donations wanted? | Yes: a Donate button that opens an online payment link (Stripe or similar), next to the bank details. No payment code on our own site: an external hosted link only. | 2026-12-19 |
 | 9a | Fonts | Keep **Super Plants** for headings (the logo font, part of the brand). Self-hosted now, assuming it's licensed; Michiel confirms the licence before go-live (#11). Replace Black Mango (menu) and Agrandir (body) with free Google Fonts that fit next to it; the pairing is chosen in #9. | 2026-12-19 |
+| 9 | Font pairing for menu and body | Use the original Canva fonts (Black Mango, Agrandir) once licensed (#12). Until then, free stand-ins: Fraunces (menu/accents) and DM Sans (body). | 2026-12-19 |
 
 ## Menu and pages (decision #4, can still change)
 

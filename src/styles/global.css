@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+/* Fonts, all self-hosted (no requests to Google or anyone else). See public/fonts/.
+   Headings: Super Plants (the logo font; licence to confirm before go-live, open question #11).
+   Menu/accents: Fraunces, standing in for Black Mango. Body: DM Sans, standing in for Agrandir.
+   The stand-ins are free (SIL Open Font License) until the real fonts are licensed (open question #12). */
+@font-face {
+  font-family: 'Super Plants';
+  src: url('/fonts/super-plants.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@theme {
+  /* font-heading, font-accent, and font-sans (the default for all text). */
+  --font-heading: 'Super Plants', ui-rounded, system-ui, sans-serif;
+  --font-accent: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand colours measured on the old site, e.g. bg-beige, text-red, bg-near-black. */
+  --color-beige: #dfd9ce;
+  --color-cream: #f2f1eb;
+  --color-red: #fa373c;
+  --color-near-black: #0f1015;
+}
