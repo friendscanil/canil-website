@@ -24,6 +24,43 @@ A website for **Friends of Canil Portimão**, a volunteer non-profit (associaç�
   2. **Volunteers** (admins) add and update animals, mostly **on a phone at the kennel**. Speed matters most here: adding an animal with photos should take about a minute, and marking it adopted should take one tap.
 - **Languages:** English and European Portuguese (pt-PT). Admins write in English, and the Portuguese text is machine-translated on save. Admins can correct the translation.
 
+## Scope: the whole site is rebuilt
+
+This is a **complete replacement** of friendscanilportimao.com, not just an animal database bolted onto the old site.
+- **Every page of the current Canva site** gets a new version on this site, with its content carried over (and tidied up). Nothing stays on Canva. The page list below is the starting point, and it is checked against the live Canva site in the content inventory step.
+- The **animal pages** (overview, detail, adopted) replace the Notion pages and get a new design, not a copy of Notion's look.
+- **One design for everything**: home, animal pages, content pages and the admin screens share the same colours, fonts, components and tone. It must look good and work fast on a phone first, because most visitors arrive from a link shared on social media.
+- Design happens in two moments: a **design direction** (logo use, colours, fonts, the look of an animal card) agreed before the public pages are built, and **polish** at the end. Until the direction is agreed, keep pages plain and functional.
+
+## Current site (content inventory, in progress)
+
+**Home page of the Canva site, top to bottom:**
+1. Menu: Adopt · Donate · Contact
+2. Hero: full-width photo with the logo (line drawing of a dog and a cat + "Friends of Canil de Portimão")
+3. Six photo tiles linking to: Adoption process · Dogs for adoption · Meet the cats (weekdays 14:00–16:00) · Get involved · Donate · Foster
+4. About: "Friends of Canil de Portimão (FCP) is the registered non-profit organisation of volunteers who take care of the Canil de Portimão's dogs and cats and help find them suitable homes." Plus a call for volunteers, fosters and donations, and a button "Cats + dogs ready for homes"
+5. **Dogs of the moment**: 3 featured dogs as polaroid cards. On the new site this comes from `featured` animals, so it is never out of date.
+6. **The cat team welcomes you**: 30–50 cats at the canil and in foster care. Visit on weekdays 14:00–16:00 and someone from the cat team helps you find a match.
+7. **Volunteer spotlight**: one or two volunteers celebrated each month (photo + text) → an editable "spotlight" block in the admin.
+8. Connect with us (Facebook + Instagram) and **Volunteer with us** (Learn more)
+9. Footer: Get social (Facebook, Instagram)
+
+**All texts of the old site are in `content/current-site.md`.** The old site has only three pages (Home, What can you do, Contact) plus the Notion dog and cat views. The new site splits the long "What can you do" page into clear pages: How to adopt (4 steps), Get involved (dog walking, Puppyland, foster), and Donate.
+
+**Key facts that must appear on the new site:** dog walking mornings Tuesday and Thursday (9:00 in summer, 9:30 in the cooler months); cat visits (and canil visits for dogs) weekdays 14:00–16:00; Puppyland (puppy socialisation in Lagoa, daily shifts); Facebook and Instagram links; donation details.
+
+**Look and feel: keep it.** The new site keeps roughly the same look and feel as the Canva site: the line-drawing dog and cat logo and illustrations, the rounded bubbly display font for headings, warm beige/cream backgrounds, bright red accents, black text and photo cards with rounded corners. It is a refresh, not a new brand.
+
+**What must get better:**
+1. **Navigation.** The old site only had Adopt · Donate · Contact, and visitors had to dig. The new menu:
+   - **Dogs · Cats · How to adopt · Get involved** (volunteer, foster, walking mornings) **· Contact**
+   - a **Donate** button that always stands out (red)
+   - an **EN / PT** switch
+   - It stays visible while scrolling. On a phone it becomes a clear menu button, with Dogs, Cats and Donate always reachable in one tap.
+   - The footer repeats the key information: visiting times, address and map link, social links, donate.
+   - Every animal page has a clear way back to the list it came from, with the filters kept.
+2. **The animal list and animal pages use the same style as the rest of the site**: same fonts, colours, rounded photo cards and illustrations. They must not look like a separate tool (as the Notion pages do now). The polaroid cards of "Dogs of the moment" are a good starting point for the animal cards.
+
 ## Budget: free to run
 
 The association lives on donations, and that money is for the animals. **The running cost of this site must stay at €0 a month**, apart from the domain name.
@@ -40,6 +77,10 @@ The association lives on donations, and that money is for the animals. **The run
   - A daily GitHub Action makes a small query so the free project never gets paused for inactivity.
   - A nightly GitHub Action backs up the database to R2, because the free plan has no backups.
 - Translations: Astro i18n routing, with `/en/...` and `/pt/...`. Machine translation of `about` uses the free tier of the DeepL API.
+
+## Open questions
+
+Decisions that still have to be made are in `content/open-questions.md`. Check it before building something that depends on one. Never guess an answer: use a placeholder and remind Michiel or Holly.
 
 ## Rules for working safely
 
@@ -101,7 +142,7 @@ Public:
 - Animal detail page with photos, story, facts, the shared "how to adopt" text, a share button, and contact/donate buttons
 - **Adopted!** page (success stories)
 - How to adopt / Visit us (walking mornings: Tuesday and Thursday)
-- Donate: IBAN with a copy button, MB WAY details, and later online payments
+- Donate: a button to an external online payment link (Stripe Payment Link or similar, see open question #6), bank details with a copy button, and donating goods. We never handle card data on our own site.
 - Volunteer, Contact
 
 Admin (`/admin`, mobile-first):
@@ -124,10 +165,11 @@ The animals currently live in a public Notion database. **Notion will not be use
 1. Skeleton: Astro app, Supabase connection, Google sign-in for admins, deploy to Cloudflare *(Michiel)*
 2. Database tables + RLS + photo storage in R2
 3. Import the existing animals from Notion (see above)
-4. Public: overview with filters + animal detail page
-5. Admin: add/edit animal with photos, status switch
-6. Portuguese: translations of the interface + auto-translation of `about`
-7. Adopted page, donate page, other content pages
-8. Design and polish *(only after everything above works with real data)*
-9. Go-live: final Notion import, switch the domain, archive and unpublish Notion
-10. Later: online donations and per-animal sponsorship (Stripe), once the association's paperwork is in order
+4. Content inventory + design direction: list every page and text on the current Canva site (Michiel/Holly provide them), and agree the look of the site with Michiel and Holly
+5. Public: overview with filters + animal detail page
+6. Admin: add/edit animal with photos, status switch
+7. Portuguese: translations of the interface + auto-translation of `about`
+8. Adopted page, donate page and all other pages from the content inventory
+9. Design polish *(only after everything above works with real data)*
+10. Go-live: final Notion import, switch the domain, archive and unpublish Notion
+11. Later: online donations and per-animal sponsorship (Stripe), once the association's paperwork is in order
