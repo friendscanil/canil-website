@@ -2,9 +2,8 @@
 // TEMPORARY page to choose the menu + body fonts that go with Super Plants
 // (open question #9 in content/open-questions.md). Delete it once chosen.
 //
-// Super Plants (headings) is not loaded yet: its licence for web use isn't confirmed
-// (open question #11). The real logo shows what it looks like; other headings use a
-// placeholder until public/fonts/super-plants.woff2 exists.
+// Headings use Super Plants, self-hosted from public/fonts/ (licence to be confirmed
+// before go-live, open question #11).
 // The candidates load from Google Fonts here only; the chosen ones will be self-hosted.
 
 const pairings = [
@@ -56,7 +55,7 @@ const aboutPt =
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={googleFonts} />
     <style>
-      /* Works automatically once the licensed file is added (open question #11). */
+      /* Self-hosted; licence status in public/fonts/super-plants-LICENSE.md. */
       @font-face {
         font-family: 'Super Plants';
         src: url('/fonts/super-plants.woff2') format('woff2');
@@ -73,7 +72,7 @@ const aboutPt =
       .bar nav { display: flex; gap: 0.75rem; flex-wrap: wrap; font-size: 1.05rem; }
       .donate { background: var(--red); color: #fff; border-radius: 999px; padding: 0.4rem 1rem; }
       .inner { padding: 1rem; }
-      .heading { font-family: 'Super Plants', system-ui, sans-serif; font-weight: 800; }
+      .heading { font-family: 'Super Plants', system-ui, sans-serif; font-weight: normal; }
       .polaroid { background: #fff; padding: 0.75rem 0.75rem 1rem; border-radius: 1rem; box-shadow: 0 4px 16px #0002; max-width: 16rem; margin: 0.5rem 0 1rem; }
       .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.75rem; display: block; }
       p { line-height: 1.55; }
@@ -85,10 +84,6 @@ const aboutPt =
       <p>
         Headings stay in <strong>Super Plants</strong>, the font of the logo. Pick one pairing for the
         <strong>menu</strong> and the <strong>body text</strong>, and tell Claude (or note it in open question #9).
-      </p>
-      <p>
-        Note: Super Plants isn't loaded on this page yet, because its licence for websites still has to be
-        confirmed. The logo in each bar shows how it looks. The other headings use a stand-in font for now.
       </p>
       <p><a href="/design/logos">→ Logo check (SVG vs PNG)</a></p>
 

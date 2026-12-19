@@ -10,7 +10,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 7 | A shared email address for cat enquiries, after talking to Mandy. Until then, use Mandy's current address from the old site. | Michiel, with Mandy | Before go-live |
 | 3 | Check who has access to the Canva design (Holly has access, confirm who else). | Holly | Before go-live |
 | 9 | Fonts: pick the menu/body pairing (free Google Fonts) to go with Super Plants. Compare them on `/design/fonts`. | Michiel and Holly | Design direction (step 4) |
-| 11 | Super Plants licence for web use. Checked 2026-12-19: the designer's site (allsuperfont.com) is gone. The FontSpace download has no licence from the designer: only FontSpace's own note "license: Freeware", and the font file itself has no copyright or licence fields (its embedding flag allows embedding, but that is a technical setting, not a licence). The only statement from the designer is on their FontSpace page: "Free for personal use & commercial use", which doesn't mention websites. Michiel decides: rely on that statement (keep a dated screenshot of the page in `public/fonts/`), ask the designer in writing via FontSpace's Contact link, or buy a licence. Don't self-host it before this is settled. | Michiel | Before Super Plants goes on the site |
+| 11 | Super Plants licence for web use. **We assume it's licensed and already use it** (decided 2026-12-19; it's on the old site too), but it must be confirmed before go-live. What we found is in `public/fonts/super-plants-LICENSE.md`: the designer's FontSpace page says "Free for personal use & commercial use", but nothing explicit about websites, and the designer's own site is gone. Get written confirmation from the designer (FontSpace Contact link) or buy a licence, and put it in that file. | Michiel | **Before go-live** |
 | 10 | Logo and illustrations as SVG: check the traced SVGs on `/design/logos`, and export proper SVGs from Canva if they're not good enough. | Holly | Design direction (step 4) |
 
 ## Decided
@@ -22,7 +22,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 5 | When does Notion stop? | When the new site is finished: final import, then go-live. | 2026-12-19 |
 | 4 | Menu and page structure | Go with the proposal below for now. It can still change later. | 2026-12-19 |
 | 8 | Online donations wanted? | Yes: a Donate button that opens an online payment link (Stripe or similar), next to the bank details. No payment code on our own site: an external hosted link only. | 2026-12-19 |
-| 9a | Fonts | Keep **Super Plants** for headings (the logo font, part of the brand), self-hosted once its licence is confirmed (#11). Replace Black Mango (menu) and Agrandir (body) with free Google Fonts that fit next to it; the pairing is chosen in #9. | 2026-12-19 |
+| 9a | Fonts | Keep **Super Plants** for headings (the logo font, part of the brand). Self-hosted now, assuming it's licensed; Michiel confirms the licence before go-live (#11). Replace Black Mango (menu) and Agrandir (body) with free Google Fonts that fit next to it; the pairing is chosen in #9. | 2026-12-19 |
 
 ## Menu and pages (decision #4, can still change)
 
