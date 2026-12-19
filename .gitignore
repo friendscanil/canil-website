@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 worker-configuration.d.ts
 .cloudflare/
+
+# Supabase CLI scratch files
+supabase/.temp/

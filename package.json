@@ -12,7 +12,10 @@
     "astro": "astro",
     "generate-types": "cf workers types",
     "deploy": "cf deploy",
-    "deploy:preview": "cf previews deploy"
+    "deploy:preview": "cf previews deploy",
+    "db:push": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; supabase db push --remote=\"$SUPABASE_DB_URL\" \"$@\"' sh",
+    "db:test": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; supabase db query --remote=\"$SUPABASE_DB_URL\" --file supabase/tests/privacy_rules.sql \"$@\" && echo ALL PRIVACY TESTS PASSED' sh",
+    "db:types": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; supabase gen types --lang=typescript --schema public --remote=\"$SUPABASE_DB_URL\" > src/lib/database.types.ts' sh"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -22,5 +25,8 @@
     "astro": "^7.5.2",
     "cf": "^1.1.0",
     "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "supabase": "^3.7.0"
   }
 }

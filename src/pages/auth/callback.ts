@@ -19,5 +19,12 @@ export const GET: APIRoute = async ({ request, cookies, redirect, url }) => {
     return redirect(`${LOGIN_PATH}?error=domain`);
   }
 
+  const { data: isAdmin } = await supabase.rpc('is_admin');
+  if (isAdmin !== true) {
+    // Right domain, but not on the admins list.
+    await supabase.auth.signOut({ scope: 'local' });
+    return redirect(`${LOGIN_PATH}?error=not_admin`);
+  }
+
   return redirect(ADMIN_HOME);
 };
