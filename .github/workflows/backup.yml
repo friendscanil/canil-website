@@ -7,8 +7,6 @@ on:
   schedule:
     - cron: '23 2 * * *' # every night at 02:23 UTC
   workflow_dispatch: # "Run workflow" button, for testing
-  push: # TEMPORARY: test on this branch before merging
-    branches: [database-backups]
 
 permissions:
   contents: read
