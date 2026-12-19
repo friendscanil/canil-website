@@ -1,5 +1,6 @@
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import type { AstroCookies } from 'astro';
+import type { Database } from './database.types';
 
 /**
  * A Supabase connection for one request. It reads and writes the sign-in cookies.
@@ -14,7 +15,7 @@ export function createSupabase(request: Request, cookies: AstroCookies) {
     );
   }
 
-  return createServerClient(url, key, {
+  return createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
         return parseCookieHeader(request.headers.get('cookie') ?? '').map(({ name, value }) => ({

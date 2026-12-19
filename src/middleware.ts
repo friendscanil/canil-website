@@ -21,6 +21,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect(LOGIN_PATH);
     }
 
+    // Must also be on the admins list in the database.
+    const { data: isAdmin } = await supabase.rpc('is_admin');
+    if (isAdmin !== true) {
+      return context.redirect(`${LOGIN_PATH}?error=not_admin`);
+    }
+
     const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
     context.locals.admin = {
       email: claims.email as string,

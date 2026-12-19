@@ -22,6 +22,13 @@ const signedOut = Astro.url.searchParams.has('signed_out');
     )
   }
   {
+    error === 'not_admin' && (
+      <p role="alert" class="mt-6 rounded-lg bg-red-100 p-3 text-red-800">
+        Your account isn't on the volunteers list yet. Ask Michiel to add you.
+      </p>
+    )
+  }
+  {
     error === 'failed' && (
       <p role="alert" class="mt-6 rounded-lg bg-red-100 p-3 text-red-800">
         Signing in didn't work. Please try again.
