@@ -1,0 +1,177 @@
+---
+// Add a dog in about a minute at the kennel: name, photos, boy or girl. Save as draft or publish.
+// The other details can be filled in later on the dog's own admin page.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import DogFields from '../../../components/admin/DogFields.astro';
+
+export const prerender = false;
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<AdminLayout title="Add a dog">
+  <a href="/admin" class="inline-flex items-center gap-1 py-2 font-semibold">← All dogs</a>
+  <h1 class="mt-1 font-heading text-4xl uppercase">Add a dog</h1>
+
+  <form id="add" class="mt-5 grid gap-5" novalidate>
+    <DogFields part="basics" />
+
+    <div class="grid gap-1.5">
+      <span class="font-semibold">Photos</span>
+      <ul id="previews" class="grid grid-cols-3 gap-2 empty:hidden"></ul>
+      <label class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-black/30 bg-cream px-4 py-5 font-semibold">
+        <span aria-hidden="true">📷</span> <span id="pick-label">Take or choose photos</span>
+        <input id="photos" type="file" accept="image/*" multiple class="sr-only" />
+      </label>
+      <p class="text-sm text-black/60">The first photo is the cover. You can add more, and change the order, later.</p>
+    </div>
+
+    <details class="group rounded-2xl bg-cream">
+      <summary class="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <span>More details <span class="font-normal text-black/60">(optional, or add them later)</span></span>
+        <span class="transition group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div class="px-4 pb-4">
+        <DogFields part="details" values={{ date_in: today }} />
+      </div>
+    </details>
+
+    <p id="message" class="hidden rounded-2xl p-3 font-semibold" role="status"></p>
+
+    <div class="grid gap-2 sm:grid-cols-2">
+      <button type="submit" name="publish" value="1" class="rounded-full bg-red px-5 py-3.5 text-lg font-semibold text-white disabled:opacity-50">Publish on the site</button>
+      <button type="submit" name="publish" value="" class="rounded-full border-2 border-black bg-white px-5 py-3 text-lg font-semibold disabled:opacity-50">Save as draft</button>
+    </div>
+    <p class="text-sm text-black/60">Publishing needs a name and at least one photo. A draft only needs a name.</p>
+  </form>
+</AdminLayout>
+
+<script>
+  import { shrinkPhoto } from '../../../lib/shrink-photo';
+
+  const form = document.getElementById('add') as HTMLFormElement;
+  const input = document.getElementById('photos') as HTMLInputElement;
+  const previews = document.getElementById('previews')!;
+  const pickLabel = document.getElementById('pick-label')!;
+  const message = document.getElementById('message')!;
+  const buttons = form.querySelectorAll<HTMLButtonElement>('button[type=submit]');
+
+  // Photos chosen so far, in order. Shrunk straight away, so saving is quick.
+  const photos: { blob: Promise<Blob>; url: string }[] = [];
+
+  function say(text: string, kind: 'info' | 'error' = 'info') {
+    message.textContent = text;
+    message.className = `rounded-2xl p-3 font-semibold ${kind === 'error' ? 'bg-red text-white' : 'bg-near-black text-white'}`;
+  }
+
+  function drawPreviews() {
+    previews.replaceChildren(
+      ...photos.map((photo, i) => {
+        const li = document.createElement('li');
+        li.className = 'relative';
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.alt = `Photo ${i + 1}`;
+        img.className = 'aspect-square w-full rounded-xl object-cover';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.ariaLabel = `Remove photo ${i + 1}`;
+        remove.className = 'absolute top-1 right-1 h-8 w-8 rounded-full bg-near-black text-lg leading-none text-white';
+        remove.onclick = () => {
+          URL.revokeObjectURL(photo.url);
+          photos.splice(i, 1);
+          drawPreviews();
+        };
+        li.append(img, remove);
+        if (i === 0) {
+          const cover = document.createElement('span');
+          cover.textContent = 'Cover';
+          cover.className = 'absolute bottom-1 left-1 rounded-full bg-red px-2 text-xs font-semibold text-white';
+          li.append(cover);
+        }
+        return li;
+      }),
+    );
+    pickLabel.textContent = photos.length ? 'Add more photos' : 'Take or choose photos';
+  }
+
+  input.addEventListener('change', () => {
+    for (const file of input.files ?? []) {
+      const blob = shrinkPhoto(file);
+      blob.catch(() => {}); // a problem is reported when saving
+      photos.push({ blob, url: URL.createObjectURL(file) });
+    }
+    input.value = '';
+    drawPreviews();
+  });
+
+  async function errorText(response: Response) {
+    const body = await response.json().catch(() => null);
+    return body?.error ?? `Something went wrong (${response.status}). Please try again.`;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const publish = (event.submitter as HTMLButtonElement | null)?.value === '1';
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    if (!name) {
+      say('Please fill in a name.', 'error');
+      (form.elements.namedItem('name') as HTMLInputElement).focus();
+      return;
+    }
+    if (publish && photos.length === 0) {
+      say('Add at least one photo to publish. Or save as a draft for now.', 'error');
+      return;
+    }
+
+    buttons.forEach((b) => (b.disabled = true));
+    try {
+      // 1. Make sure all photos could be read, before saving anything.
+      say('Preparing photos…');
+      const blobs = await Promise.all(photos.map((p) => p.blob)).catch(() => {
+        throw new Error('One of the photos could not be read. Remove it and try again.');
+      });
+
+      // 2. The dog itself, as a draft.
+      say(`Saving ${name}…`);
+      const created = await fetch('/admin/api/animals', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries([...data].filter(([, value]) => typeof value === 'string'))),
+      });
+      if (!created.ok) throw new Error(await errorText(created));
+      const dog: { id: string } = await created.json();
+
+      // 3. The photos, one by one (the first becomes the cover).
+      let failed = 0;
+      for (const [i, blob] of blobs.entries()) {
+        say(`Uploading photo ${i + 1} of ${blobs.length}…`);
+        const upload = new FormData();
+        upload.set('animal_id', dog.id);
+        upload.set('photo', blob, blob.type === 'image/webp' ? 'photo.webp' : 'photo.jpg');
+        const response = await fetch('/admin/api/photos', { method: 'POST', body: upload });
+        if (!response.ok) failed++;
+      }
+
+      // 4. Publish, if asked and at least one photo made it.
+      let status = 'draft';
+      if (publish && failed < blobs.length) {
+        const response = await fetch(`/admin/api/animals/${dog.id}`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ status: 'available' }),
+        });
+        if (response.ok) status = 'available';
+      }
+
+      const params = new URLSearchParams({ tab: status === 'available' ? 'site' : 'drafts', added: dog.id });
+      if (publish && status !== 'available' && failed < blobs.length) params.set('error', 'Saved as a draft: it could not be published. Try “Publish” in the list.');
+      if (failed) params.set('error', `${failed} photo${failed > 1 ? 's' : ''} could not be uploaded. Add ${failed > 1 ? 'them' : 'it'} again from the dog's page.`);
+      location.assign(`/admin?${params}`);
+    } catch (error) {
+      say(error instanceof Error ? error.message : 'Something went wrong. Please try again.', 'error');
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  });
+</script>
