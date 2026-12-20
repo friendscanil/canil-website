@@ -1,0 +1,53 @@
+---
+// Dog walking, Puppyland and fostering: one page, each section reachable directly (#dog-walking, #puppyland, #foster).
+import Layout from '../../../layouts/Layout.astro';
+import { languages, type Lang } from '../../../i18n/ui';
+import { pageTexts } from '../../../content/pages';
+import { DOG_EMAIL, FACEBOOK, INSTAGRAM } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const p = pageTexts(lang).involved;
+const jump = [
+  { id: 'dog-walking', label: p.walking.title.split('…')[0] },
+  { id: 'puppyland', label: p.puppyland.title },
+  { id: 'foster', label: p.foster.title },
+];
+---
+
+<Layout lang={lang} title={p.title} description={p.walking.text[0]} image="/photos/volunteers-cuddling-black-dog.webp">
+  <h1 class="pt-6 font-heading text-4xl uppercase sm:text-5xl">{p.title}</h1>
+  <nav class="mt-4 flex flex-wrap gap-2" aria-label={p.title}>
+    {jump.map((j) => <a href={`#${j.id}`} class="rounded-full bg-cream px-4 py-2 font-semibold">{j.label}</a>)}
+  </nav>
+
+  <section id="dog-walking" class="mt-8 grid scroll-mt-24 items-start gap-6 rounded-3xl bg-cream p-6 md:grid-cols-[3fr_2fr]">
+    <div>
+      <h2 class="font-heading text-3xl leading-tight uppercase sm:text-4xl">{p.walking.title}</h2>
+      <div class="mt-4 space-y-4 text-lg leading-relaxed">{p.walking.text.map((para) => <p>{para}</p>)}</div>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href={`mailto:${DOG_EMAIL}`} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{p.emailUs}</a>
+        <a href={FACEBOOK} class="rounded-full border-2 border-black px-5 py-2 font-semibold">Facebook</a>
+        <a href={INSTAGRAM} class="rounded-full border-2 border-black px-5 py-2 font-semibold">Instagram</a>
+      </div>
+    </div>
+    <img src="/photos/volunteers-cuddling-black-dog.webp" alt="" width="800" height="1200" loading="lazy" class="aspect-[4/5] w-full rounded-2xl object-cover" />
+  </section>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <section id="puppyland" class="scroll-mt-24 rounded-3xl bg-near-black p-6 text-white">
+      <h2 class="font-heading text-3xl uppercase sm:text-4xl">{p.puppyland.title}</h2>
+      <p class="mt-4 text-lg leading-relaxed">{p.puppyland.text}</p>
+      <a href={`mailto:${DOG_EMAIL}?subject=Puppyland`} class="mt-5 inline-block rounded-full bg-red px-5 py-2.5 font-semibold text-white">{p.emailUs}</a>
+    </section>
+    <img src="/photos/dog-black-white-lying-down.webp" alt="" width="800" height="1200" loading="lazy" class="hidden h-full max-h-[32rem] w-full rounded-3xl object-cover md:block" />
+  </div>
+
+  <section id="foster" class="mt-4 scroll-mt-24 rounded-3xl bg-cream p-6">
+    <h2 class="font-heading text-3xl uppercase sm:text-4xl">{p.foster.title}</h2>
+    <div class="mt-4 space-y-4 text-lg leading-relaxed md:columns-2 md:gap-8 md:space-y-0 [&>p]:mb-4">{p.foster.text.map((para) => <p>{para}</p>)}</div>
+    <a href={`mailto:${DOG_EMAIL}?subject=Foster`} class="mt-2 inline-block rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{p.emailUs}</a>
+  </section>
+</Layout>

@@ -1,0 +1,18 @@
+---
+// The top of a content page: big heading, intro text, and a photo with rounded corners.
+interface Props {
+  title: string;
+  photo?: string;
+  /** Where the interesting part of the photo is, e.g. "50% 30%". */
+  focus?: string;
+}
+const { title, photo, focus = '50% 40%' } = Astro.props;
+---
+
+<section class:list={['grid items-center gap-6 pt-6', photo && 'md:grid-cols-[3fr_2fr]']}>
+  <div>
+    <h1 class="font-heading text-4xl leading-tight break-words uppercase sm:text-5xl">{title}</h1>
+    <div class="mt-4 space-y-4 text-lg leading-relaxed"><slot /></div>
+  </div>
+  {photo && <img src={photo} alt="" width="800" height="1000" class="aspect-[4/3] w-full rounded-3xl object-cover md:aspect-[4/5]" style={`object-position:${focus}`} />}
+</section>

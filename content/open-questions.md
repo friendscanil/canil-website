@@ -7,12 +7,10 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | # | Question | Who | Needed by |
 |---|---|---|---|
 | 6 | Online donations: which provider (Stripe Payment Link preferred) and the link itself. Michiel sets up the account. Until then the Donate button shows a placeholder and the bank details work as they do now. | Michiel | Donate page (step 8) |
-| 7 | A shared email address for cat enquiries, after talking to Mandy. Until then, use Mandy's current address from the old site. | Michiel, with Mandy | Before go-live |
 | 3 | Check who has access to the Canva design (Holly has access, confirm who else). | Holly | Before go-live |
 | 12 | Buy web licences for **Black Mango** (Creativemedialab, e.g. MyFonts or Design Cuts) and **Agrandir** (Pangram Pangram). Paid once, roughly €50–60 together; check that each licence covers a website and its page views. Put the `.woff2` files and licences in `public/fonts/`; until then the free stand-ins Fraunces and DM Sans are used. | Michiel | Before go-live |
 | 11 | Super Plants licence for web use. **We assume it's licensed and already use it** (decided 2026-12-19; it's on the old site too), but it must be confirmed before go-live. What we found is in `public/fonts/super-plants-LICENSE.md`: the designer's FontSpace page says "Free for personal use & commercial use", but nothing explicit about websites, and the designer's own site is gone. Get written confirmation from the designer (FontSpace Contact link) or buy a licence, and put it in that file. | Michiel | **Before go-live** |
 | 14 | Find a volunteer who keeps the **cats** up to date in the admin. Until then the Cats page is a plain content page (dogs only in the database pages). | Holly | Whenever someone is found |
-| 13 | The kennel's **address and a map link** for the footer and the Contact page. The old site never shows it. | Holly | Footer (step 8) |
 | 10 | Logo and illustrations as SVG: check the traced SVGs on `/design/logos`, and export proper SVGs from Canva if they're not good enough. | Holly | Design direction (step 4) |
 
 ## Decided
@@ -20,12 +18,13 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | # | Question | Answer | Date |
 |---|---|---|---|
 | 1 | Is the IBAN on the old site correct? | Yes. Show it as: PT50 0010 0000 4780 9000 0010 8, BIC BBPIPTPL, BPI Lagoa, Associação dos Amigos do Canil de Portimão. | 2026-12-19 |
-| 2 | Email for cat enquiries | For now Mandy's current address (as on the old site). Later a separate association address (see #7). | 2026-12-19 |
+| 2, 7 | Email for cat enquiries | info@friendscanilportimao.com (not Mandy's own address). | 2026-12-20 |
 | 5 | When does Notion stop? | When the new site is finished: final import, then go-live. | 2026-12-19 |
 | 4 | Menu and page structure | Go with the proposal below for now. It can still change later. | 2026-12-19 |
 | 8 | Online donations wanted? | Yes: a Donate button that opens an online payment link (Stripe or similar), next to the bank details. No payment code on our own site: an external hosted link only. | 2026-12-19 |
 | 9a | Fonts | Keep **Super Plants** for headings (the logo font, part of the brand). Self-hosted now, assuming it's licensed; Michiel confirms the licence before go-live (#11). Replace Black Mango (menu) and Agrandir (body) with free Google Fonts that fit next to it; the pairing is chosen in #9. | 2026-12-19 |
 | 9 | Font pairing for menu and body | Use the original Canva fonts (Black Mango, Agrandir) once licensed (#12). Until then, free stand-ins: Fraunces (menu/accents) and DM Sans (body). | 2026-12-19 |
+| 13 | The kennel's address and map link | R. do Bairro Coca Maravilhas, 8500-480 Portimão, Portugal, with a Google Maps link. In the footer, on Contact and on Cats. | 2026-12-20 |
 | 15 | Design direction | Menu **A** (light beige bar). Animal card **C** (cream card, rounded photo, fact pills). Cats: a content page with text and photos, no database cards, until someone keeps the cat data up to date (#14). Details in CLAUDE.md. | 2026-12-20 |
 
 ## Menu and pages (decision #4, can still change)
