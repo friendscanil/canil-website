@@ -1,0 +1,28 @@
+---
+// "Let us help you find your match" and the dog walking community: on every dog page and below the
+// Dogs list, so visitors reach out and join in even if they haven't found "their" dog yet.
+import { type Lang, useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="mt-10 grid gap-4 md:grid-cols-2">
+  <div class="rounded-3xl bg-cream p-6">
+    <h2 class="font-heading text-2xl uppercase sm:text-3xl">{t('mission.title')}</h2>
+    <p class="mt-3 text-lg leading-relaxed">{t('mission.text')}</p>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <a href={`/${lang}/contact/`} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{t('mission.contact')}</a>
+      <a href={`/${lang}/adopt/`} class="rounded-full border-2 border-black px-5 py-2 font-semibold">{t('dog.howToAdopt')}</a>
+    </div>
+  </div>
+  <div class="relative overflow-hidden rounded-3xl bg-near-black p-6 text-white">
+    <h2 class="font-heading text-2xl uppercase sm:text-3xl">{t('walk.title')}</h2>
+    <p class="mt-3 text-lg leading-relaxed">{t('walk.text')}</p>
+    <a href={`/${lang}/get-involved/#dog-walking`} class="mt-5 inline-block rounded-full bg-red px-5 py-2.5 font-semibold text-white">{t('walk.button')}</a>
+  </div>
+</section>

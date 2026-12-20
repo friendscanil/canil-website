@@ -1,6 +1,7 @@
 ---
 // One dog: photos, facts, story, how to meet them, share, and a way back to the list (with its filters).
 import Layout from '../../../layouts/Layout.astro';
+import CommunityBlocks from '../../../components/CommunityBlocks.astro';
 import { isLang, useTranslations } from '../../../i18n/ui';
 import { ageText, listedDog, story, summary } from '../../../lib/animals';
 import { DOG_EMAIL } from '../../../lib/site';
@@ -96,20 +97,7 @@ const mail = `mailto:${DOG_EMAIL}?subject=${encodeURIComponent(dog.name)}&body=$
     </div>
   </div>
 
-  <section class="mt-10 grid gap-4 sm:grid-cols-2">
-    <div class="rounded-3xl bg-cream p-6">
-      <h2 class="font-heading text-2xl uppercase">{t('dog.interested', { name: dog.name })}</h2>
-      <p class="mt-2">{t('dog.interestedText', { name: dog.name })}</p>
-      <div class="mt-4 flex flex-wrap gap-2">
-        <a href={`/${lang}/adopt/`} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{t('dog.howToAdopt')}</a>
-        <a href={mail} class="rounded-full border-2 border-black px-5 py-2 font-semibold">{t('dog.email', { name: dog.name })}</a>
-      </div>
-    </div>
-    <div class="rounded-3xl bg-near-black p-6 text-white">
-      <p class="text-lg">{t('dog.donateText', { name: dog.name })}</p>
-      <a href={`/${lang}/donate/`} class="mt-4 inline-block rounded-full bg-red px-5 py-2.5 font-semibold text-white">{t('nav.donate')}</a>
-    </div>
-  </section>
+  <CommunityBlocks lang={lang} />
 </Layout>
 
 <script>

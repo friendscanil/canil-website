@@ -63,3 +63,10 @@ Bank details (as shown on the old site; **Michiel must double-check them before 
 - Instagram: https://www.instagram.com/friends_of_canil_de_portimao/
 - Facebook: https://www.facebook.com/Friends-of-Canil-de-Portim%C3%A3o-325183957505034
 - "Join a walk with us this week!"
+
+## On every dog page (new, from Holly, 20 Dec 2026)
+
+Shown below each dog's story and below the Dogs list, so visitors reach out and join the community even if they haven't found "their" dog. More important than an extra donate block.
+
+- **Mission**: "Every animal deserves the second chance to be someone's beloved family member. We do our best at the Canil de Portimão to ensure our animals go to the right family. Help us out by reaching out: let us know what you are looking for, come to visit and spend time with our dogs, and allow us to help you match make! We have fantastic adoption reviews, and love to stay in touch after an adoption too. Our animals are well-loved, and we do our very best for them."
+- **Volunteer**: "Would you like to volunteer? A great way to get to know our dogs, or simply just get your doggy fix, is with our twice weekly Dog Walking Community: at the canil every Tuesday and Thursday morning at 9am in the summer, and 9:30am in the cooler months. Just turn up, and we will welcome you."

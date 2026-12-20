@@ -3,6 +3,7 @@
 // so a filtered list can be shared, and the dog pages can link back to it.
 import Layout from '../../../layouts/Layout.astro';
 import AnimalCard from '../../../components/AnimalCard.astro';
+import CommunityBlocks from '../../../components/CommunityBlocks.astro';
 import { isLang, useTranslations, type UiKey } from '../../../i18n/ui';
 import { FILTERS, applyFilters, hasFilters, listedDogs, readFilters, type Filters } from '../../../lib/animals';
 
@@ -98,6 +99,8 @@ const active = hasFilters(filters);
       </div>
     )
   }
+
+  <CommunityBlocks lang={lang} />
 </Layout>
 
 <script>
