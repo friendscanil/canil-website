@@ -8,4 +8,5 @@ export const CAT_EMAIL = 'info@friendscanilportimao.com';
 
 /** The canil (open question #13, Holly, 2026-12-20). */
 export const CANIL_ADDRESS = ['R. do Bairro Coca Maravilhas', '8500-480 Portimão', 'Portugal'];
-export const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CANIL_ADDRESS.join(', '))}`;
+/** The canil's own Google Maps pin (from Holly, 2026-12-20). */
+export const MAP_URL = 'https://maps.app.goo.gl/zMUzAJiRZBweTWtN8';
