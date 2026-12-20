@@ -1,7 +1,8 @@
 // Texts of the content pages (How to adopt, Get involved, Cats, Contact, Donate, Happy endings).
 // ENGLISH: copied word for word from the old site (content/current-site.md). Don't rewrite or tidy it.
 // PORTUGUESE: translated by Claude, still to be checked by a Portuguese speaker.
-// Later these can move to the site_texts table, so volunteers can edit them in the admin.
+// Volunteers can change most of these on the admin Texts page (src/content/editable.ts); the changes are
+// stored in site_texts and read with siteTexts() from src/lib/site-texts.ts. What is here stays the original.
 import type { Lang } from '../i18n/ui';
 
 const en = {
@@ -113,7 +114,7 @@ const en = {
   },
 };
 
-type PageTexts = typeof en;
+export type PageTexts = typeof en;
 
 const pt: PageTexts = {
   home: {

@@ -3,18 +3,16 @@
 // The "Volunteer spotlight" is edited by volunteers on the admin Texts page (hidden when empty).
 import Layout from '../../layouts/Layout.astro';
 import AnimalCard from '../../components/AnimalCard.astro';
-import { isLang, useTranslations } from '../../i18n/ui';
-import { pageTexts } from '../../content/pages';
+import { isLang } from '../../i18n/ui';
 import { dogsOfTheMoment } from '../../lib/animals';
-import { spotlight } from '../../lib/site-texts';
+import { siteTexts, spotlight } from '../../lib/site-texts';
 import { FACEBOOK, INSTAGRAM } from '../../lib/site';
 
 export const prerender = false;
 
 const lang = Astro.params.lang;
 if (!isLang(lang)) return new Response(null, { status: 404 });
-const t = useTranslations(lang);
-const p = pageTexts(lang);
+const { p, t } = await siteTexts(Astro.request, lang);
 const h = p.home;
 const [dogs, star] = await Promise.all([dogsOfTheMoment(4), spotlight(lang)]);
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');

@@ -192,9 +192,10 @@ export function isLang(value: unknown): value is Lang {
 }
 
 /** t('dogs.meet', { name: 'Luffy' }) fills in {name}. */
-export function useTranslations(lang: Lang) {
+/** Texts of the interface. `changes`: texts volunteers changed on the admin Texts page (see siteTexts()). */
+export function useTranslations(lang: Lang, changes: Partial<Record<UiKey, string>> = {}) {
   return (key: UiKey, values?: Record<string, string | number>) => {
-    let text: string = ui[lang][key] ?? ui[defaultLang][key];
+    let text: string = changes[key] ?? ui[lang][key] ?? ui[defaultLang][key];
     for (const [name, value] of Object.entries(values ?? {})) text = text.replaceAll(`{${name}}`, String(value));
     return text;
   };

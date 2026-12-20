@@ -3,14 +3,15 @@
 import Layout from '../../../layouts/Layout.astro';
 import CommunityBlocks from '../../../components/CommunityBlocks.astro';
 import { isLang } from '../../../i18n/ui';
-import { pageTexts } from '../../../content/pages';
+import { siteTexts } from '../../../lib/site-texts';
 import { adoptedDogs } from '../../../lib/animals';
 
 export const prerender = false;
 
 const lang = Astro.params.lang;
 if (!isLang(lang)) return new Response(null, { status: 404 });
-const p = pageTexts(lang).adopted;
+const { p: texts } = await siteTexts(Astro.request, lang);
+const p = texts.adopted;
 
 const STEP = 48;
 const n = Math.min(Math.max(Number(Astro.url.searchParams.get('n')) || STEP, STEP), 1000);

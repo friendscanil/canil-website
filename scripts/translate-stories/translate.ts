@@ -7,13 +7,17 @@ import postgres from 'postgres';
 
 const DEV_PROJECT_REF = 'hwddtktzoeicfstknxnf';
 const write = process.argv.includes('--write');
-const FREE_LIMIT = 500_000; // characters a month on DeepL's free plan
 
 const dbUrl = process.env.SUPABASE_DB_URL ?? '';
 if (!dbUrl.includes(DEV_PROJECT_REF)) throw new Error('SUPABASE_DB_URL is not the DEV project. Stopping.');
 const key = (process.env.DEEPL_API_KEY ?? '').trim();
 if (write && !key) throw new Error('DEEPL_API_KEY is missing in .env.local.');
-const host = key.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
+// Older free keys end in ":fx". For other keys, ask both addresses which one knows the key.
+let host = key.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
+if (key && !key.endsWith(':fx')) {
+  const check = await fetch(`https://${host}/v2/usage`, { headers: { authorization: `DeepL-Auth-Key ${key}` } });
+  if (check.status === 403) host = 'api-free.deepl.com';
+}
 
 const sql = postgres(dbUrl, { max: 1, onnotice: () => {} });
 const rows = await sql<{ id: string; name: string; status: string; about_en: string }[]>`
@@ -23,14 +27,14 @@ const rows = await sql<{ id: string; name: string; status: string; about_en: str
   -- Oldest change first: saving stamps the time, so this keeps the admin list in the same order.
   order by updated_at asc`;
 const chars = rows.reduce((n, r) => n + r.about_en.length, 0);
-console.log(`${rows.length} stories to translate, ${chars.toLocaleString('en')} characters (free plan: ${FREE_LIMIT.toLocaleString('en')} a month).`);
+console.log(`${rows.length} stories to translate, ${chars.toLocaleString('en')} characters.`);
 
 if (key) {
   const usage = await fetch(`https://${host}/v2/usage`, { headers: { authorization: `DeepL-Auth-Key ${key}` } });
   if (usage.ok) {
     const u = (await usage.json()) as { character_count: number; character_limit: number };
-    console.log(`Used this month: ${u.character_count.toLocaleString('en')} of ${u.character_limit.toLocaleString('en')}.`);
-    if (u.character_count + chars > u.character_limit) console.log('Not enough left for all of them: run it again next month for the rest.');
+    console.log(`Used so far: ${u.character_count.toLocaleString('en')} of ${u.character_limit.toLocaleString('en')} characters.`);
+    if (u.character_count + chars > u.character_limit) console.log('Not enough left for all of them: the rest stay in English.');
   }
 }
 if (!write) {
@@ -46,7 +50,7 @@ for (const row of rows) {
     headers: { authorization: `DeepL-Auth-Key ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({ text: [row.about_en], source_lang: 'EN', target_lang: 'PT-PT', preserve_formatting: true }),
   });
-  if (response.status === 456) { console.log('Monthly limit reached. Run again next month.'); break; }
+  if (response.status === 456) { console.log('The DeepL allowance is used up. The rest stay in English.'); break; }
   if (response.status === 429) { await new Promise((r) => setTimeout(r, 5000)); continue; }
   if (!response.ok) { console.log(`Skipped ${row.name}: DeepL said ${response.status}`); continue; }
   const portuguese = ((await response.json()) as { translations: { text: string }[] }).translations[0]?.text;

@@ -2,17 +2,18 @@
 // Cats: a content page for now (CLAUDE.md, "Dogs only, for now"). It becomes a list like Dogs
 // once someone keeps the cats up to date in the admin (open question #14).
 import Layout from '../../../layouts/Layout.astro';
-import { languages, type Lang, useTranslations } from '../../../i18n/ui';
-import { pageTexts } from '../../../content/pages';
+import { isLang } from '../../../i18n/ui';
+import { siteTexts } from '../../../lib/site-texts';
 import { CAT_EMAIL, FACEBOOK, INSTAGRAM, MAP_URL } from '../../../lib/site';
 
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
-const lang = Astro.params.lang as Lang;
-const t = useTranslations(lang);
-const p = pageTexts(lang).cats;
-const c = pageTexts(lang).contact;
+export const prerender = false;
+
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const { p: texts, t } = await siteTexts(Astro.request, lang);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+const p = texts.cats;
+const c = texts.contact;
 const photos = ['cat-black-walking', 'kittens-in-basket', 'cat-tortie-on-blanket', 'cat-tabby-on-chair'];
 ---
 

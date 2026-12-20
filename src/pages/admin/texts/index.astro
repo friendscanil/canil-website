@@ -1,0 +1,51 @@
+---
+// Admin "Texts": pick the spotlight or a page, then change its texts.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { createSupabase } from '../../../lib/supabase';
+import { TEXT_GROUPS } from '../../../content/editable';
+
+export const prerender = false;
+
+const supabase = createSupabase(Astro.request, Astro.cookies);
+const { data: rows } = await supabase.from('site_texts').select('key, text_en');
+const changed = new Set((rows ?? []).filter((r) => r.key !== 'spotlight').map((r) => r.key));
+const spotlightOn = Boolean((rows ?? []).find((r) => r.key === 'spotlight')?.text_en.trim());
+const card = 'flex items-center gap-3 rounded-2xl bg-cream px-4 py-4';
+---
+
+<AdminLayout title="Texts">
+  <h1 class="font-heading text-3xl uppercase">Texts</h1>
+  <p class="mt-1 text-black/70">Change the texts on the site. Pick a page.</p>
+
+  <a href="/admin/texts/spotlight" class={`${card} mt-5`}>
+    <span class="text-2xl" aria-hidden="true">⭐</span>
+    <span class="grow">
+      <span class="block text-lg font-semibold">Volunteer spotlight</span>
+      <span class="block text-sm text-black/60">{spotlightOn ? 'On the home page now' : 'Hidden: no text yet'}</span>
+    </span>
+    <span aria-hidden="true">›</span>
+  </a>
+
+  <ul class="mt-3 grid gap-3">
+    {TEXT_GROUPS.map((group) => {
+      const n = group.texts.filter((t) => changed.has(t.key)).length;
+      return (
+        <li>
+          <a href={`/admin/texts/${group.slug}`} class={card}>
+            <span class="grow">
+              <span class="block text-lg font-semibold">{group.title}</span>
+              <span class="block text-sm text-black/60">
+                {group.texts.length} {group.texts.length === 1 ? 'text' : 'texts'}{n > 0 && ` · ${n} changed`}
+              </span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+
+  <p class="mt-6 text-sm text-black/60">
+    Menu and button labels, the bank details and email addresses aren’t here. Ask Michiel or Claude to change those.
+  </p>
+</AdminLayout>
