@@ -1,0 +1,62 @@
+# Once a day, check how many free DeepL translation characters are left.
+# When fewer than 100,000 are left, and again when they are used up, open an issue on this
+# repository (once each). GitHub emails the issue to the people who follow ("watch") the repository.
+# Nothing breaks when the characters run out: new texts just stay in English on the Portuguese pages.
+name: Check translation credits
+
+on:
+  schedule:
+    - cron: '41 7 * * *' # every day at 07:41 UTC
+  workflow_dispatch: # "Run workflow" button, for testing
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check DeepL usage and open an issue if needed
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LOW: 100000
+        run: |
+          test -n "$DEEPL_API_KEY" || { echo "::error::Set the repository secret DEEPL_API_KEY"; exit 1; }
+          host=api-free.deepl.com
+          case "$DEEPL_API_KEY" in *:fx) ;; *)
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: DeepL-Auth-Key $DEEPL_API_KEY" https://api.deepl.com/v2/usage)
+            [ "$code" = 403 ] || host=api.deepl.com ;;
+          esac
+          usage=$(curl --fail --silent --show-error --retry 3 --retry-delay 20 \
+            -H "Authorization: DeepL-Auth-Key $DEEPL_API_KEY" "https://$host/v2/usage")
+          used=$(echo "$usage" | jq '.character_count')
+          limit=$(echo "$usage" | jq '.character_limit')
+          left=$(( limit - used ))
+          echo "DeepL: $used of $limit characters used, $left left."
+
+          if [ "$left" -le 0 ]; then
+            title="Translation credits used up (DeepL)"
+            body="The free DeepL translation characters are used up ($used of $limit).
+
+          What this means: nothing breaks. New dog stories and changed site texts stay in English on the Portuguese pages until this is sorted out. Volunteers can still write the Portuguese themselves in the admin.
+
+          What to do: choose another plan or service. A paid DeepL plan costs money, so that is Michiel's decision (CLAUDE.md: the site should cost €0 a month). Then close this issue."
+          elif [ "$left" -lt "$LOW" ]; then
+            title="Translation credits running low (DeepL)"
+            body="Only $left of $limit free DeepL translation characters are left ($used used).
+
+          What this means: for now, nothing. When they run out, new dog stories and changed site texts stay in English on the Portuguese pages (nothing breaks). A typical dog story is about 360 characters.
+
+          What to do: decide what happens next (another free service, or a paid plan: Michiel's decision). Then close this issue."
+          else
+            exit 0
+          fi
+
+          # Open each issue once: skip if one with this title exists (open or closed).
+          existing=$(gh issue list --state all --search "in:title \"$title\"" --json title --jq "map(select(.title == \"$title\")) | length")
+          if [ "$existing" -gt 0 ]; then echo "Issue already exists: $title"; exit 0; fi
+          gh issue create --title "$title" --body "$body"
+          echo "::warning::$title"

@@ -1,6 +1,7 @@
 ---
 // Admin "Texts": pick the spotlight or a page, then change its texts.
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import CreditsNote from '../../../components/admin/CreditsNote.astro';
 import { createSupabase } from '../../../lib/supabase';
 import { TEXT_GROUPS } from '../../../content/editable';
 
@@ -14,6 +15,7 @@ const card = 'flex items-center gap-3 rounded-2xl bg-cream px-4 py-4';
 ---
 
 <AdminLayout title="Texts">
+  <CreditsNote />
   <h1 class="font-heading text-3xl uppercase">Texts</h1>
   <p class="mt-1 text-black/70">Change the texts on the site. Pick a page.</p>
 
