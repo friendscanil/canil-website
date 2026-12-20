@@ -44,7 +44,8 @@ const cards: Card[] = (data ?? []).flatMap((a) => {
   ].filter((f): f is string => f !== null);
   return [{ name: a.name, species: a.species, sex: a.sex, photo: photoUrl(cover.storage_path), facts }];
 });
-const pick = [...cards.filter((c) => c.species === 'dog').slice(0, 2), ...cards.filter((c) => c.species === 'cat').slice(0, 2)];
+// Dogs only for now (decided 2026-12-20): the Cats page is a content page until the cat data is kept up to date.
+const pick = cards.filter((c) => c.species === 'dog').slice(0, 4);
 
 const menu = ['Dogs', 'Cats', 'How to adopt', 'Get involved', 'Contact'];
 const tilt = ['-rotate-2', 'rotate-1', 'rotate-2', '-rotate-1'];
