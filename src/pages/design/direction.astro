@@ -1,0 +1,267 @@
+---
+// TEMPORARY page to agree the design direction (roadmap step 4): menu, buttons, animal cards
+// and footer, with real animals from the database. Delete it once the choices are in CLAUDE.md.
+import '../../styles/global.css';
+import { createSupabase } from '../../lib/supabase';
+import { photoUrl } from '../../lib/photos';
+
+export const prerender = false;
+
+type Card = {
+  name: string;
+  species: 'dog' | 'cat';
+  sex: string;
+  photo: string;
+  facts: string[];
+};
+
+/** "2 years", "7 months": only when the date of birth is known. */
+function age(birthDate: string | null): string | null {
+  if (!birthDate) return null;
+  const months = Math.floor((Date.now() - new Date(birthDate).getTime()) / (30.44 * 24 * 3600 * 1000));
+  if (months < 1) return null;
+  if (months < 12) return `${months} month${months === 1 ? '' : 's'}`;
+  const years = Math.floor(months / 12);
+  return `${years} year${years === 1 ? '' : 's'}`;
+}
+
+// Public data only (the same rows any visitor can read): never internal fields.
+const supabase = createSupabase(Astro.request, Astro.cookies);
+const { data } = await supabase
+  .from('animals')
+  .select('name, species, sex, birth_date, weight_kg, animal_photos(storage_path, is_cover)')
+  .eq('status', 'available')
+  .order('date_in', { ascending: false, nullsFirst: false })
+  .limit(60);
+
+const cards: Card[] = (data ?? []).flatMap((a) => {
+  const cover = a.animal_photos.find((p) => p.is_cover) ?? a.animal_photos[0];
+  if (!cover) return [];
+  const facts = [
+    a.sex === 'male' ? 'Boy' : a.sex === 'female' ? 'Girl' : null,
+    age(a.birth_date),
+    a.weight_kg ? `${Number(a.weight_kg)} kg` : null,
+  ].filter((f): f is string => f !== null);
+  return [{ name: a.name, species: a.species, sex: a.sex, photo: photoUrl(cover.storage_path), facts }];
+});
+// Dogs only for now (decided 2026-12-20): the Cats page is a content page until the cat data is kept up to date.
+const pick = cards.filter((c) => c.species === 'dog').slice(0, 4);
+
+const menu = ['Dogs', 'Cats', 'How to adopt', 'Get involved', 'Contact'];
+const tilt = ['-rotate-2', 'rotate-1', 'rotate-2', '-rotate-1'];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Design direction · Friends of Canil Portimão</title>
+    <style>
+      /* Shows a one-colour SVG from public/brand in the current text colour. */
+      .logo { background: currentColor; mask: var(--src) left center / contain no-repeat; -webkit-mask: var(--src) left center / contain no-repeat; }
+    </style>
+  </head>
+  <body class="bg-beige font-sans text-black antialiased">
+    <!-- ===== Menu option A: beige bar, black logo (this one stays at the top while scrolling) ===== -->
+    <header class="sticky top-0 z-20 border-b border-black/10 bg-beige/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
+        <a href="#" class="logo block h-14 w-20 shrink-0" style="--src:url(/brand/logo-white.svg)" aria-label="Friends of Canil de Portimão"></a>
+        <nav class="hidden flex-1 justify-center gap-6 font-accent text-lg lg:flex">
+          {menu.map((item) => <a href="#" class="hover:text-red">{item}</a>)}
+        </nav>
+        <div class="ml-auto flex items-center gap-2 lg:ml-0">
+          <a href="#" class="hidden text-sm font-medium sm:block">EN · <span class="text-black/50">PT</span></a>
+          <a href="#" class="rounded-full bg-red px-4 py-2 font-semibold text-white shadow-sm hover:brightness-95">Donate</a>
+          <details class="group lg:hidden">
+            <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border-2 border-black" aria-label="Menu">
+              <span class="text-xl leading-none group-open:hidden">☰</span><span class="hidden text-xl leading-none group-open:inline">✕</span>
+            </summary>
+            <div class="absolute inset-x-0 top-full border-b border-black/10 bg-cream p-4 shadow-lg">
+              <div class="grid grid-cols-2 gap-3">
+                <a href="#" class="rounded-2xl bg-near-black p-4 text-center font-heading text-2xl text-white">DOGS</a>
+                <a href="#" class="rounded-2xl bg-near-black p-4 text-center font-heading text-2xl text-white">CATS</a>
+              </div>
+              <nav class="mt-3 grid font-accent text-xl">
+                {menu.slice(2).map((item) => <a href="#" class="border-b border-black/10 py-3">{item}</a>)}
+                <a href="#" class="py-3 text-base">EN · <span class="text-black/50">PT</span></a>
+              </nav>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16">
+      <section class="py-8">
+        <p class="text-sm font-semibold tracking-wide text-red uppercase">Temporary page · design direction</p>
+        <h1 class="mt-2 font-heading text-4xl sm:text-5xl">HOW SHOULD THE NEW SITE LOOK?</h1>
+        <p class="mt-3 max-w-2xl text-lg">
+          This page shows the building blocks of the new site, with real animals from the database. Please pick
+          the options you like (A, B or C) and tell Claude. Try it on your phone too: open the menu at the top.
+        </p>
+      </section>
+
+      <!-- ===== 1. Colours and fonts (already decided) ===== -->
+      <section class="rounded-3xl bg-cream p-6">
+        <h2 class="font-heading text-3xl">1. COLOURS AND FONTS</h2>
+        <p class="mt-1 text-black/70">Already decided, shown here for reference.</p>
+        <div class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {[
+            ['bg-beige', 'Beige', '#DFD9CE', ''],
+            ['bg-cream', 'Cream', '#F2F1EB', 'ring-1 ring-black/10'],
+            ['bg-red', 'Red', '#FA373C', ''],
+            ['bg-near-black', 'Near-black', '#0F1015', ''],
+            ['bg-black', 'Black', '#000000', ''],
+            ['bg-white', 'White', '#FFFFFF', 'ring-1 ring-black/10'],
+          ].map(([cls, name, hex, ring]) => (
+            <div>
+              <div class={`h-16 rounded-2xl ${cls} ${ring}`}></div>
+              <p class="mt-1 text-sm font-medium">{name}</p>
+              <p class="text-xs text-black/60">{hex}</p>
+            </div>
+          ))}
+        </div>
+        <div class="mt-6 grid gap-4 sm:grid-cols-3">
+          <div><p class="font-heading text-3xl">MEET THE DOGS</p><p class="text-sm text-black/60">Headings: Super Plants (capitals only)</p></div>
+          <div><p class="font-accent text-2xl">How to adopt</p><p class="text-sm text-black/60">Menu and accents: Fraunces (stand-in for Black Mango)</p></div>
+          <div><p class="text-lg">We walk every Tuesday and Thursday morning, rain or shine.</p><p class="text-sm text-black/60">Body text: DM Sans (stand-in for Agrandir)</p></div>
+        </div>
+      </section>
+
+      <!-- ===== 2. Menu options ===== -->
+      <section class="mt-8">
+        <h2 class="font-heading text-3xl">2. THE MENU</h2>
+        <p class="mt-1 text-black/70">The menu stays at the top while scrolling. On a phone, Donate is always visible and the menu button opens big Dogs and Cats tiles.</p>
+        <div class="mt-4 grid gap-4">
+          <figure>
+            <div class="flex items-center gap-3 rounded-2xl border border-black/10 bg-beige px-4 py-2">
+              <span class="logo block h-14 w-20" style="--src:url(/brand/logo-white.svg)"></span>
+              <span class="hidden flex-1 justify-center gap-6 font-accent text-lg md:flex">{menu.map((m) => <span>{m}</span>)}</span>
+              <span class="ml-auto rounded-full bg-red px-4 py-2 font-semibold text-white md:ml-0">Donate</span>
+            </div>
+            <figcaption class="mt-1 text-sm"><b>A.</b> Light: beige bar, black logo (the one at the top of this page)</figcaption>
+          </figure>
+          <figure>
+            <div class="flex items-center gap-3 rounded-2xl bg-near-black px-4 py-2 text-white">
+              <span class="logo block h-14 w-20" style="--src:url(/brand/logo-white.svg)"></span>
+              <span class="hidden flex-1 justify-center gap-6 font-accent text-lg md:flex">{menu.map((m) => <span>{m}</span>)}</span>
+              <span class="ml-auto rounded-full bg-red px-4 py-2 font-semibold text-white md:ml-0">Donate</span>
+            </div>
+            <figcaption class="mt-1 text-sm"><b>B.</b> Dark: near-black bar, white logo</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ===== 3. Hero and buttons ===== -->
+      <section class="mt-8">
+        <h2 class="font-heading text-3xl">3. TOP OF THE HOME PAGE AND BUTTONS</h2>
+        <div class="relative mt-4 overflow-hidden rounded-3xl">
+          <img src="/photos/hero-volunteers-with-dog.webp" alt="" class="h-[36rem] w-full object-cover object-[50%_30%] sm:h-[34rem]" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 p-6 text-white">
+            <span class="logo block h-28 w-40 sm:h-36 sm:w-52" style="--src:url(/brand/logo-white.svg)"></span>
+            <p class="mt-3 max-w-md text-lg">Volunteers helping the dogs and cats of the Portimão kennel find a loving home.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <a href="#" class="rounded-full bg-white px-5 py-2.5 font-semibold text-black">Meet the dogs</a>
+              <a href="#" class="rounded-full bg-white px-5 py-2.5 font-semibold text-black">Meet the cats</a>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3 rounded-3xl bg-cream p-6">
+          <a href="#" class="rounded-full bg-red px-5 py-2.5 font-semibold text-white">Donate</a>
+          <a href="#" class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">How to adopt</a>
+          <a href="#" class="rounded-full border-2 border-black px-5 py-2 font-semibold">Share</a>
+          <a href="#" class="font-semibold text-red underline underline-offset-4">Read more</a>
+          <span class="rounded-full bg-white px-3 py-1 text-sm font-medium">Good with cats</span>
+          <span class="rounded-full bg-red/15 px-3 py-1 text-sm font-medium text-red">Reserved</span>
+        </div>
+      </section>
+
+      <!-- ===== 4. Animal cards ===== -->
+      <section class="mt-8">
+        <h2 class="font-heading text-3xl">4. ANIMAL CARDS</h2>
+        <p class="mt-1 text-black/70">The most important choice: these cards fill the Dogs and Cats pages and the "Dogs of the moment" on the home page.</p>
+
+        <h3 class="mt-6 font-accent text-2xl"><b>A.</b> Polaroid (like "Dogs of the moment" on the old site)</h3>
+        <div class="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-6">
+          {pick.map((c, i) => (
+            <a href="#" class={`block bg-white p-2.5 pb-4 shadow-md transition hover:rotate-0 sm:p-3 sm:pb-5 ${tilt[i % 4]}`}>
+              <img src={c.photo} alt="" loading="lazy" class="aspect-square w-full object-cover" />
+              <p class="mt-3 text-center font-heading text-2xl sm:text-3xl">{c.name.toUpperCase()}</p>
+              <p class="text-center text-sm text-black/70">{c.facts.join(' · ')}</p>
+            </a>
+          ))}
+        </div>
+
+        <h3 class="mt-10 font-accent text-2xl"><b>B.</b> Photo card with the name on the photo</h3>
+        <div class="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {pick.map((c) => (
+            <a href="#" class="relative block overflow-hidden rounded-3xl shadow-sm">
+              <img src={c.photo} alt="" loading="lazy" class="aspect-[4/5] w-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 pt-10 text-white sm:p-4 sm:pt-12">
+                <p class="font-heading text-2xl sm:text-3xl">{c.name.toUpperCase()}</p>
+                <p class="text-sm text-white/85">{c.facts.join(' · ')}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <h3 class="mt-10 font-accent text-2xl"><b>C.</b> Cream card with rounded photo</h3>
+        <div class="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {pick.map((c) => (
+            <a href="#" class="block rounded-3xl bg-cream p-2 shadow-sm">
+              <img src={c.photo} alt="" loading="lazy" class="aspect-square w-full rounded-2xl object-cover" />
+              <div class="px-2 pt-3 pb-2">
+                <p class="font-heading text-2xl sm:text-3xl">{c.name.toUpperCase()}</p>
+                <div class="mt-1 flex flex-wrap gap-1">
+                  {c.facts.map((f) => <span class="rounded-full bg-white px-2 py-0.5 text-xs font-medium sm:text-sm">{f}</span>)}
+                </div>
+                <p class="mt-3 text-sm font-semibold text-red">Meet {c.name} →</p>
+              </div>
+            </a>
+          ))}
+        </div>
+        {pick.length === 0 && <p class="mt-4 rounded-2xl bg-white p-4">No animals with photos found in the database.</p>}
+      </section>
+
+      <!-- ===== 5. A text section with an illustration ===== -->
+      <section class="mt-10 grid items-center gap-6 rounded-3xl bg-cream p-6 sm:grid-cols-[1fr_14rem]">
+        <div>
+          <h2 class="font-heading text-3xl">5. THE CAT TEAM WELCOMES YOU!</h2>
+          <p class="mt-2 text-lg">
+            We have between 30 and 50 cats at the canil and in foster care. Come by on weekdays between 14:00 and
+            16:00, and someone from the cat team will help you find your match.
+          </p>
+          <a href="#" class="mt-4 inline-block rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">Meet the cats</a>
+        </div>
+        <span class="logo block h-40 w-full text-red" style="--src:url(/brand/illustration-cat-on-back.svg)"></span>
+      </section>
+    </main>
+
+    <!-- ===== 6. Footer ===== -->
+    <footer class="bg-near-black text-white">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <div>
+          <span class="logo block h-24 w-36" style="--src:url(/brand/logo-white.svg)"></span>
+          <a href="#" class="mt-4 inline-block rounded-full bg-red px-5 py-2.5 font-semibold text-white">Donate</a>
+        </div>
+        <div>
+          <p class="font-heading text-2xl">VISIT US</p>
+          <p class="mt-2"><b>Dog walking:</b> Tuesday and Thursday, 9:00 in summer, 9:30 in the cooler months</p>
+          <p class="mt-2"><b>Canil visits (dogs and cats):</b> weekdays 14:00–16:00</p>
+          <p class="mt-2 text-white/60">Address and map link: still to come</p>
+        </div>
+        <div>
+          <p class="font-heading text-2xl">GET SOCIAL</p>
+          <p class="mt-2 grid gap-1">
+            <a href="#" class="underline underline-offset-4">Instagram</a>
+            <a href="#" class="underline underline-offset-4">Facebook</a>
+            <a href="#" class="underline underline-offset-4">friendscanilportimao@gmail.com</a>
+          </p>
+          <p class="mt-4 text-sm text-white/60">Happy endings · Privacy · Volunteer login</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

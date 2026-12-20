@@ -18,7 +18,8 @@ This site is built by **Michiel and Holly together**, on Michiel's Mac and Michi
 
 A website for **Friends of Canil Portimão**, a volunteer non-profit (associação) that helps the municipal kennel in Portimão, Portugal, rehome its dogs and cats. It replaces an old Canva site and a public Notion database.
 
-- Roughly 120 dogs and 50 cats are listed at a time, with 10–15 animals coming in or leaving each week.
+- Roughly 120 dogs and 50 cats are at the kennel at a time, with 10–15 animals coming in or leaving each week.
+- **Dogs only, for now** (decided 2026-12-20): the cat team doesn't keep its animals up to date, so the site starts with **dogs only** in the database pages. The **Cats** page is a plain content page: the cat team's text, visiting times (weekdays 14:00–16:00), how to get in touch, and a few general cat photos. No cat cards, no cat filters, no cats on the Adopted page. Cat records imported from Notion stay in the database but are not shown. When someone is found to keep the cats up to date (open question #14), the Cats page becomes a list like Dogs.
 - **Two audiences:**
   1. **Visitors** (adopters and donors) browse the animals, filter them, read their stories, share them, and get in touch or donate.
   2. **Volunteers** (admins) add and update animals, mostly **on a phone at the kennel**. Speed matters most here: adding an animal with photos should take about a minute, and marking it adopted should take one tap.
@@ -50,6 +51,13 @@ This is a **complete replacement** of friendscanilportimao.com, not just an anim
 **Key facts that must appear on the new site:** dog walking mornings Tuesday and Thursday (9:00 in summer, 9:30 in the cooler months); cat visits (and canil visits for dogs) weekdays 14:00–16:00; Puppyland (puppy socialisation in Lagoa, daily shifts); Facebook and Instagram links; donation details.
 
 **Look and feel: keep it.** The new site keeps roughly the same look and feel as the Canva site: the line-drawing dog and cat logo and illustrations, the rounded bubbly display font for headings, warm beige/cream backgrounds, bright red accents, black text and photo cards with rounded corners. It is a refresh, not a new brand.
+
+**Design direction (decided 2026-12-20, see `/design/direction`):**
+- **Menu: option A**, light: a beige bar (slightly see-through) with the logo in black, menu links in the accent font, the red **Donate** pill on the right. On a phone: logo, Donate and a round menu button that opens two big near-black **DOGS** and **CATS** tiles and then the other links. It stays at the top while scrolling.
+- **Animal card: option C**, a cream card with rounded corners, a square rounded photo, the name in the heading font (capitals), small white pills with the facts (Boy/Girl, age, weight; empty ones left out), and a red "Meet <name> →" link. Two per row on a phone, four on a wide screen.
+- Home page: a full-width photo with rounded corners, darkened at the bottom, with the white logo, a short line and white pill buttons.
+- Buttons are rounded pills: red for Donate, near-black for main actions, a black outline for secondary ones. Sections sit on cream blocks with large rounded corners on the beige page. The footer is near-black with the white logo.
+- `/design/direction` stays as a reference until the real menu and card are built in step 5, then it is deleted.
 
 **What must get better:**
 1. **Navigation.** The old site only had Adopt · Donate · Contact, and visitors had to dig. The new menu:
@@ -178,7 +186,8 @@ Animals often arrive with information missing (no age, no weight, unknown behavi
 
 Public:
 - Home
-- Dogs / Cats overview with filters: species, sex, size, age group, good with cats/dogs/kids
+- Dogs overview with filters: sex, size, age group, good with cats/dogs/kids
+- Cats: a content page for now (see "Dogs only, for now" above)
 - Animal detail page with photos, story, facts, the shared "how to adopt" text, a share button, and contact/donate buttons
 - **Adopted!** page (success stories)
 - How to adopt / Visit us (walking mornings: Tuesday and Thursday)
