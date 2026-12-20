@@ -56,10 +56,8 @@ const tiles = [
   <!-- About -->
   <section class="mt-8 rounded-3xl bg-cream p-6">
     <p class="text-lg leading-relaxed">{h.about}</p>
-    <div class="mt-5 flex flex-wrap gap-2">
-      <a href={`/${lang}/dogs/`} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{h.aboutButton}</a>
-      <a href={`/${lang}/donate/`} class="rounded-full bg-red px-5 py-2.5 font-semibold text-white">{t('nav.donate')}</a>
-    </div>
+    <p class="mt-4 text-lg leading-relaxed">{p.contact.dogsWhen}</p>
+    <a href={`/${lang}/get-involved/#dog-walking`} class="mt-5 inline-block rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{p.contact.walkButton}</a>
   </section>
 
   <!-- Dogs of the moment -->
