@@ -42,7 +42,7 @@ const mail = `mailto:${DOG_EMAIL}?subject=${encodeURIComponent(dog.name)}&body=$
 <Layout lang={lang} title={dog.name} description={summary(about) ?? t('dogs.intro')} image={dog.photos[0]}>
   <a href={backHref} class="mt-4 inline-flex items-center gap-1 rounded-full py-2 font-semibold hover:text-red">← {t('dogs.back')}</a>
 
-  <div class="mt-2 grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-10">
+  <div class="mt-2 grid gap-6 md:grid-cols-[3fr_2fr] md:items-start lg:gap-10">
     <!-- Photos: swipe on a phone -->
     <div>
       <div class="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-3xl [scrollbar-width:none]" data-gallery>
@@ -52,7 +52,7 @@ const mail = `mailto:${DOG_EMAIL}?subject=${encodeURIComponent(dog.name)}&body=$
             alt={t('dog.photo', { n: i + 1, name: dog.name })}
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : undefined}
-            class="aspect-[4/5] w-full shrink-0 snap-center rounded-3xl bg-cream object-cover sm:aspect-[4/3]"
+            class="h-[min(75vh,44rem)] w-full shrink-0 snap-center rounded-3xl bg-cream object-contain"
           />
         ))}
       </div>
