@@ -1,0 +1,70 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { languages, type Lang } from '../../../i18n/ui';
+import { BANK, pageTexts } from '../../../content/pages';
+import { DOG_EMAIL } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const p = pageTexts(lang).donate;
+const rows = [
+  { label: p.name, value: BANK.name },
+  { label: p.bank, value: BANK.bank },
+  { label: 'IBAN', value: BANK.iban, copy: BANK.iban.replace(/\s/g, '') },
+  { label: 'BIC', value: BANK.bic, copy: BANK.bic },
+  { label: p.reference, value: p.referenceValue },
+];
+---
+
+<Layout lang={lang} title={p.title} description={p.text} image="/photos/dog-shepherd-mix-by-pool.webp">
+  <section class="grid items-center gap-6 pt-6 md:grid-cols-[3fr_2fr]">
+    <div>
+      <h1 class="font-heading text-4xl uppercase sm:text-5xl">{p.title}</h1>
+      <p class="mt-4 text-lg leading-relaxed">{p.text}</p>
+      {/* TODO (open question #6): a red "Donate online" button with the payment link (Stripe Payment Link), once Michiel has set it up. */}
+    </div>
+    <img src="/photos/dog-shepherd-mix-by-pool.webp" alt="" width="800" height="1200" class="aspect-[4/3] w-full rounded-3xl object-cover md:aspect-[4/5]" />
+  </section>
+
+  <section class="mt-8 rounded-3xl bg-near-black p-6 text-white">
+    <h2 class="font-heading text-2xl uppercase sm:text-3xl">{p.bankTitle}</h2>
+    <dl class="mt-4 grid gap-3">
+      {rows.map((r) => (
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/15 pb-3">
+          <div>
+            <dt class="text-sm text-white/70">{r.label}</dt>
+            <dd class="text-lg font-semibold break-words">{r.value}</dd>
+          </div>
+          {r.copy && (
+            <button type="button" data-copy={r.copy} data-done={p.copied} class="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-black">{p.copy}</button>
+          )}
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="mt-4 rounded-3xl bg-cream p-6">
+    <h2 class="font-heading text-2xl uppercase sm:text-3xl">{p.goodsTitle}</h2>
+    <p class="mt-3 text-lg leading-relaxed">{p.goods}</p>
+    <a href={`mailto:${DOG_EMAIL}`} class="mt-4 inline-block text-lg font-semibold break-all underline underline-offset-4">{DOG_EMAIL}</a>
+  </section>
+
+  <p class="mx-auto mt-8 max-w-2xl text-center font-accent text-2xl italic">{p.closing}</p>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.textContent;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = button.dataset.done!;
+        setTimeout(() => (button.textContent = label), 2000);
+      } catch {
+        // Copying isn't allowed here: the text can still be selected by hand.
+      }
+    });
+  });
+</script>

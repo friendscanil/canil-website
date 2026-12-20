@@ -1,0 +1,50 @@
+---
+// Happy endings: dogs that found a home, most recent first. Their pages are not public, so the cards don't link.
+import Layout from '../../../layouts/Layout.astro';
+import CommunityBlocks from '../../../components/CommunityBlocks.astro';
+import { isLang } from '../../../i18n/ui';
+import { pageTexts } from '../../../content/pages';
+import { adoptedDogs } from '../../../lib/animals';
+
+export const prerender = false;
+
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const p = pageTexts(lang).adopted;
+
+const STEP = 48;
+const n = Math.min(Math.max(Number(Astro.url.searchParams.get('n')) || STEP, STEP), 1000);
+const { dogs, total } = await adoptedDogs(n);
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
+
+const monthYear = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { month: 'long', year: 'numeric' });
+// Some names from Notion carry notes in brackets, e.g. "Luz (reserved, trial foster)".
+const plainName = (name: string) => name.replace(/\s*\(.*?\)\s*/g, ' ').trim() || name;
+const homeSince = (date: string | null) => (date ? p.home.replace('{date}', monthYear.format(new Date(date))) : null);
+---
+
+<Layout lang={lang} title={p.title} description={p.intro} image={dogs[0]?.photos[0]}>
+  <h1 class="pt-6 font-heading text-4xl uppercase sm:text-5xl">{p.title} 🎉</h1>
+  <p class="mt-4 max-w-2xl text-lg leading-relaxed">{p.intro}</p>
+  <p class="mt-2 font-semibold">{p.count.replace('{n}', String(total))}</p>
+
+  <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+    {dogs.map((d, i) => (
+      <li id={i === n - STEP ? 'more' : undefined} class="scroll-mt-24 rounded-3xl bg-cream p-2">
+        <img src={d.photos[0]} alt="" width="400" height="400" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" class="aspect-square w-full rounded-2xl bg-beige object-cover object-[50%_25%]" />
+        <div class="px-2 pt-3 pb-2">
+          <h2 class="font-heading text-2xl leading-tight break-words uppercase">{plainName(d.name)}</h2>
+          {homeSince(d.adoptedDate) && <p class="mt-1 text-sm">{homeSince(d.adoptedDate)}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  {dogs.length < total && (
+    <p class="mt-6 text-center">
+      <a href={`?n=${n + STEP}#more`} class="inline-block rounded-full bg-near-black px-6 py-3 font-semibold text-white">{p.more}</a>
+    </p>
+  )}
+
+  <CommunityBlocks lang={lang} />
+</Layout>

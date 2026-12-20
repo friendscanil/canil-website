@@ -118,6 +118,24 @@ export async function listedDogs(): Promise<Animal[]> {
   return (data ?? []).map(toAnimal).filter((a) => a.photos.length > 0);
 }
 
+/** Adopted dogs with a photo, most recently adopted first, for Happy endings. */
+export async function adoptedDogs(limit: number): Promise<{ dogs: (Animal & { adoptedDate: string | null })[]; total: number }> {
+  const { data, error, count } = await publicSupabase()
+    .from('animals')
+    // "!inner": only dogs that have at least one photo.
+    .select(PUBLIC_COLUMNS.replace('animal_photos(', 'adopted_date, animal_photos!inner('), { count: 'exact' })
+    .eq('species', 'dog')
+    .eq('status', 'adopted')
+    .order('adopted_date', { ascending: false, nullsFirst: false })
+    .order('updated_at', { ascending: false })
+    .range(0, limit - 1);
+  if (error) throw new Error(`Could not read the adopted dogs: ${error.message}`);
+  return {
+    dogs: (data ?? []).map((row: any) => ({ ...toAnimal(row), adoptedDate: row.adopted_date ?? null })),
+    total: count ?? 0,
+  };
+}
+
 /** One listed dog by its address name, or null. */
 export async function listedDog(slug: string): Promise<Animal | null> {
   const { data, error } = await publicSupabase()
