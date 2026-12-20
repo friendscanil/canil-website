@@ -41,6 +41,13 @@ They need these settings in GitHub (**Settings → Secrets and variables → Act
 | `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | variable | the `sb_publishable_…` key |
 | `R2_BACKUP_BUCKET` | variable | `canil-backups` |
 
+## Portuguese stories (DeepL)
+
+Dog stories are written in English and translated into European Portuguese with DeepL's free API (500,000 characters a month) when a volunteer saves, in the background. A translation a volunteer corrected by hand is never replaced automatically.
+
+- The key is `DEEPL_API_KEY`: in `.env.local`, and as a secret on the Cloudflare Worker. Without it nothing is translated and the Portuguese pages show the English story.
+- `npm run translate:stories` counts the stories that have no Portuguese yet; add `-- --write` to translate them (DEV database only).
+
 ### Restoring a backup
 
 Restore into a **new, empty** Supabase project first and check it there, not straight over the live database.

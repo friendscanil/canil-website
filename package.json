@@ -16,7 +16,8 @@
     "db:push": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; supabase db push --remote=\"$SUPABASE_DB_URL\" \"$@\"' sh",
     "db:test": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; supabase db query --remote=\"$SUPABASE_DB_URL\" --file supabase/tests/privacy_rules.sql \"$@\" && echo ALL PRIVACY TESTS PASSED' sh",
     "db:types": "sh -c 'set -a; [ -f .env.local ] && . ./.env.local; set +a; supabase gen types --lang=typescript --schema public --remote=\"$SUPABASE_DB_URL\" > src/lib/database.types.ts' sh",
-    "import:notion": "node --env-file=.env.local scripts/import-notion/import.ts"
+    "import:notion": "node --env-file=.env.local scripts/import-notion/import.ts",
+    "translate:stories": "node --env-file=.env.local scripts/translate-stories/translate.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

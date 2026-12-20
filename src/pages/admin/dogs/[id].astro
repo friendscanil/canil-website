@@ -6,6 +6,7 @@ import { createSupabase } from '../../../lib/supabase';
 import { isUuid } from '../../../lib/api';
 import { photoUrl } from '../../../lib/photos';
 import { STATUS_LABEL, STATUS_STYLE, type Status } from '../../../lib/admin';
+import { canTranslate } from '../../../lib/translate';
 
 export const prerender = false;
 
@@ -29,6 +30,12 @@ const statuses: Status[] = ['draft', 'available', 'reserved', 'fostered', 'adopt
 
 const params = Astro.url.searchParams;
 const saved = params.has('saved');
+const savedNote =
+  params.get('saved') === 'translating'
+    ? 'The Portuguese translation is being made. Reload in a few seconds to see it.'
+    : params.get('saved') === 'pt-kept'
+      ? `You changed the English story. The Portuguese was corrected by hand, so it was not changed: please check it${canTranslate() ? ', or tap “Translate again”' : ''}.`
+      : null;
 const changedTo = params.get('to') as Status | null;
 const errorMessage = params.get('error');
 const self = `/admin/dogs/${dog.id}`;
@@ -37,7 +44,11 @@ const self = `/admin/dogs/${dog.id}`;
 <AdminLayout title={dog.name}>
   <a href="/admin" class="inline-flex items-center gap-1 py-2 font-semibold">← All dogs</a>
 
-  {saved && <p class="mt-2 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">Saved ✓</p>}
+  {saved && (
+    <p class="mt-2 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">
+      Saved ✓{savedNote && <span class="mt-1 block text-sm font-normal">{savedNote}</span>}
+    </p>
+  )}
   {changedTo && STATUS_LABEL[changedTo] && <p class="mt-2 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">{dog.name} is now {STATUS_LABEL[changedTo]}</p>}
   {errorMessage && <p class="mt-2 rounded-2xl bg-red p-3 font-semibold text-white" role="alert">{errorMessage}</p>}
 
@@ -98,7 +109,11 @@ const self = `/admin/dogs/${dog.id}`;
   <form id="details" class="mt-8 grid gap-5" novalidate data-animal={dog.id}>
     <h2 class="font-semibold">Details</h2>
     <DogFields part="basics" values={dog} />
-    <DogFields part="details" values={{ ...dog, canil_ref: internal?.canil_ref, kennel_location: internal?.kennel_location }} />
+    <DogFields
+      part="details"
+      values={{ ...dog, canil_ref: internal?.canil_ref, kennel_location: internal?.kennel_location }}
+      portuguese={{ text: dog.about_pt, reviewed: dog.about_pt_reviewed, canTranslate: canTranslate() }}
+    />
     <p id="details-message" class="hidden rounded-2xl p-3 font-semibold" role="alert"></p>
     <div class="sticky bottom-3 z-10">
       <button class="w-full rounded-full bg-red px-5 py-3.5 text-lg font-semibold text-white shadow-lg disabled:opacity-50">Save details</button>
@@ -210,6 +225,23 @@ const self = `/admin/dogs/${dog.id}`;
       detailsMessage.textContent = await errorText(response);
       detailsMessage.className = 'rounded-2xl bg-red p-3 font-semibold text-white';
       return;
+    }
+    const result = await response.json().catch(() => ({}));
+    const note = result.ptKeptByHand ? 'pt-kept' : result.translating ? 'translating' : '1';
+    location.href = `${location.pathname}?saved=${note}`;
+  });
+
+  // ---- Translate again ----
+  document.querySelector<HTMLButtonElement>('[data-translate]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    if (!confirm('Replace the Portuguese story with a new automatic translation?')) return;
+    button.disabled = true;
+    button.textContent = 'Translating…';
+    const response = await fetch(`/admin/api/animals/${animalId}/translate`, { method: 'POST' });
+    if (!response.ok) {
+      button.disabled = false;
+      button.textContent = '↻ Translate again';
+      return alert(await errorText(response));
     }
     location.href = `${location.pathname}?saved=1`;
   });

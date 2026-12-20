@@ -27,9 +27,11 @@ interface Values {
 interface Props {
   part: 'basics' | 'details';
   values?: Values;
+  /** On the edit page: the Portuguese story, and whether automatic translation is on. */
+  portuguese?: { text: string | null; reviewed: boolean; canTranslate: boolean };
 }
 
-const { part, values: v = {} } = Astro.props;
+const { part, values: v = {}, portuguese: pt } = Astro.props;
 const fromBool = (b: boolean | null | undefined) => (b === true ? 'yes' : b === false ? 'no' : '');
 const today = new Date().toISOString().slice(0, 10);
 
@@ -82,8 +84,35 @@ const groups = [
       <label class="grid gap-1.5">
         <span class="font-semibold">Story</span>
         <textarea name="about_en" rows="7" maxlength="5000" class={`${input} text-base leading-relaxed`} placeholder="What is this dog like? What kind of home would suit them?">{v.about_en}</textarea>
-        <span class="text-sm text-black/60">In English. The Portuguese version is made automatically (coming soon).</span>
+        <span class="text-sm text-black/60">In English. The Portuguese version is made automatically.</span>
       </label>
+
+      {pt && (
+        <div class="grid gap-1.5" data-portuguese>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="about_pt" class="font-semibold">Story in Portuguese</label>
+            {pt.text && (
+              <span class:list={['rounded-full px-2.5 py-0.5 text-xs font-semibold', pt.reviewed ? 'bg-near-black text-white' : 'bg-white ring-1 ring-black/20']}>
+                {pt.reviewed ? '✓ Checked by a volunteer' : 'Translated automatically'}
+              </span>
+            )}
+          </div>
+          <textarea id="about_pt" name="about_pt" rows="7" maxlength="6000" class={`${input} text-base leading-relaxed`}>{pt.text}</textarea>
+          <input type="hidden" name="about_pt_loaded" value={pt.text ?? ''} />
+          <span class="text-sm text-black/60">
+            {pt.text
+              ? 'You can correct the translation here. Once corrected, it is never replaced automatically.'
+              : pt.canTranslate
+                ? 'The translation appears here a few seconds after saving the English story. Reload the page to see it.'
+                : 'Automatic translation is not switched on yet, so the Portuguese page shows the English story. You can also write the Portuguese yourself.'}
+          </span>
+          {pt.canTranslate && v.about_en && (
+            <button type="button" data-translate class="justify-self-start rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-black/20">
+              ↻ Translate again
+            </button>
+          )}
+        </div>
+      )}
 
       <div class="grid grid-cols-2 gap-3">
         <label class="grid gap-1.5">
