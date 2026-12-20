@@ -1,0 +1,116 @@
+---
+// Dogs for adoption, with filters. The filters live in the address (?size=small&good=cats),
+// so a filtered list can be shared, and the dog pages can link back to it.
+import Layout from '../../../layouts/Layout.astro';
+import AnimalCard from '../../../components/AnimalCard.astro';
+import { isLang, useTranslations, type UiKey } from '../../../i18n/ui';
+import { FILTERS, applyFilters, hasFilters, listedDogs, readFilters, type Filters } from '../../../lib/animals';
+
+export const prerender = false;
+
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const t = useTranslations(lang);
+
+const all = await listedDogs();
+const filters = readFilters(Astro.url.searchParams);
+const dogs = applyFilters(all, filters);
+const search = Astro.url.search; // passed on to the dog pages, for the way back
+
+// Short public caching: new and adopted dogs show up within a few minutes.
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+
+const groups: { name: 'sex' | 'size' | 'age' | 'good'; label: UiKey; type: 'radio' | 'checkbox'; options: { value: string; label: UiKey }[] }[] = [
+  { name: 'sex', label: 'filter.sex', type: 'radio', options: FILTERS.sex.map((v) => ({ value: v, label: `sex.${v}` as UiKey })) },
+  { name: 'size', label: 'filter.size', type: 'checkbox', options: FILTERS.size.map((v) => ({ value: v, label: `size.${v}` as UiKey })) },
+  { name: 'age', label: 'filter.age', type: 'checkbox', options: FILTERS.age.map((v) => ({ value: v, label: `age.${v}` as UiKey })) },
+  { name: 'good', label: 'filter.goodWith', type: 'checkbox', options: FILTERS.good.map((v) => ({ value: v, label: `good.${v}` as UiKey })) },
+];
+const isChecked = (name: string, value: string) => Astro.url.searchParams.getAll(name).includes(value);
+// How many dogs each option would show (with the other filters as they are). Options with none are hidden.
+function countWith(name: 'sex' | 'size' | 'age' | 'good', value: string): number {
+  const f: Filters = { ...filters, size: [...filters.size], age: [...filters.age], good: [...filters.good] };
+  if (name === 'sex') f.sex = value as Filters['sex'];
+  else if (name === 'good') f.good = [...new Set([...f.good, value as Filters['good'][number]])];
+  else f[name] = [value as never];
+  return applyFilters(all, f).length;
+}
+const visibleGroups = groups
+  .map((g) => ({ ...g, options: g.options.map((o) => ({ ...o, n: countWith(g.name, o.value) })).filter((o) => o.n > 0 || isChecked(g.name, o.value)) }))
+  .filter((g) => g.options.length > 0);
+const active = hasFilters(filters);
+---
+
+<Layout lang={lang} title={t('dogs.title')} description={t('dogs.intro')} image={all[0]?.photos[0]}>
+  <section class="pt-8 pb-4">
+    <h1 class="font-heading text-4xl uppercase sm:text-5xl">{t('dogs.title')}</h1>
+    <p class="mt-2 max-w-2xl text-lg">{t('dogs.intro')}</p>
+  </section>
+
+  <form method="get" action={`/${lang}/dogs/`} id="filters" class="rounded-3xl bg-cream p-4">
+    <details class="group sm:[&>summary]:hidden" open={active ? true : undefined} data-filters>
+      <summary class="flex cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+        <span>{t('dogs.filters')}</span><span class="transition group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div class="mt-3 grid gap-4 sm:mt-0 sm:grid-cols-2 lg:grid-cols-4">
+        {visibleGroups.map((g) => (
+          <fieldset>
+            <legend class="mb-1.5 text-sm font-semibold text-black/70">{t(g.label)}</legend>
+            <div class="flex flex-wrap gap-1.5">
+              {g.type === 'radio' && (
+                <label class="cursor-pointer">
+                  <input type="radio" name={g.name} value="" checked={!filters.sex} class="peer sr-only" />
+                  <span class="block rounded-full border border-black/20 bg-white px-3 py-1 text-sm peer-checked:border-near-black peer-checked:bg-near-black peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-red">{t('filter.any')}</span>
+                </label>
+              )}
+              {g.options.map((o) => (
+                <label class="cursor-pointer">
+                  <input type={g.type} name={g.name} value={o.value} checked={isChecked(g.name, o.value)} class="peer sr-only" />
+                  <span class="block rounded-full border border-black/20 bg-white px-3 py-1 text-sm peer-checked:border-near-black peer-checked:bg-near-black peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-red">{t(o.label)} <span class="opacity-60">{o.n}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <noscript><button class="mt-4 rounded-full bg-near-black px-5 py-2 font-semibold text-white">{t('dogs.apply')}</button></noscript>
+    </details>
+  </form>
+
+  <div class="mt-6 mb-3 flex items-center justify-between gap-3">
+    <p class="font-semibold" aria-live="polite">{dogs.length === 1 ? t('dogs.countOne') : t('dogs.count', { n: dogs.length })}</p>
+    {active && <a href={`/${lang}/dogs/`} class="text-sm font-semibold text-red underline underline-offset-4">{t('dogs.clear')}</a>}
+  </div>
+
+  {
+    dogs.length > 0 ? (
+      <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {dogs.map((dog, i) => (
+          <li>
+            <AnimalCard animal={dog} lang={lang} href={`/${lang}/dogs/${dog.slug}/${search}`} eager={i < 4} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="rounded-3xl bg-cream p-8 text-center">
+        <p class="text-lg">{t('dogs.none')}</p>
+        <a href={`/${lang}/dogs/`} class="mt-4 inline-block rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{t('dogs.clear')}</a>
+      </div>
+    )
+  }
+</Layout>
+
+<script>
+  // Apply a filter as soon as it is tapped (without JavaScript, the "Show dogs" button does it).
+  const form = document.getElementById('filters') as HTMLFormElement | null;
+  form?.addEventListener('change', () => {
+    const data = new FormData(form);
+    const params = new URLSearchParams();
+    for (const [name, value] of data) if (value) params.append(name, String(value));
+    const query = params.toString();
+    location.assign(form.action + (query ? `?${query}` : ''));
+  });
+  // On a phone the filters start folded; on a wider screen they are always open.
+  const details = form?.querySelector<HTMLDetailsElement>('[data-filters]');
+  if (details && matchMedia('(min-width: 640px)').matches) details.open = true;
+</script>

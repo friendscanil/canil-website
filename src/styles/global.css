@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Make sure every page and component is scanned for classes, including folders like [lang]. */
+@source "../";
 
 /* Fonts, all self-hosted (no requests to Google or anyone else). See public/fonts/.
    Headings: Super Plants (the logo font; licence to confirm before go-live, open question #11).
@@ -34,4 +36,12 @@
   --color-cream: #f2f1eb;
   --color-red: #fa373c;
   --color-near-black: #0f1015;
+}
+
+/* Shows a one-colour SVG from public/brand in the current text colour:
+   <span class="brand-mask" style="--src:url(/brand/logo-white.svg)"></span> */
+.brand-mask {
+  background: currentColor;
+  mask: var(--src) left center / contain no-repeat;
+  -webkit-mask: var(--src) left center / contain no-repeat;
 }

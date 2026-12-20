@@ -1,0 +1,141 @@
+---
+// One dog: photos, facts, story, how to meet them, share, and a way back to the list (with its filters).
+import Layout from '../../../layouts/Layout.astro';
+import { isLang, useTranslations } from '../../../i18n/ui';
+import { ageText, listedDog, story, summary } from '../../../lib/animals';
+import { DOG_EMAIL } from '../../../lib/site';
+
+export const prerender = false;
+
+const { lang, slug } = Astro.params;
+if (!isLang(lang) || !slug) return new Response(null, { status: 404 });
+const t = useTranslations(lang);
+
+const dog = await listedDog(slug);
+if (!dog) return new Response(null, { status: 404 });
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+
+const about = story(dog, lang);
+const backHref = `/${lang}/dogs/${Astro.url.search}`;
+const facts = [
+  dog.sex === 'male' ? t('sex.male') : dog.sex === 'female' ? t('sex.female') : null,
+  ageText(t, dog.ageMonths) ?? (dog.ageGroup ? t(`age.${dog.ageGroup}`) : null),
+  dog.weightKg ? t('fact.weight', { n: dog.weightKg }) : null,
+  dog.size ? t(`size.${dog.size}`) : null,
+  ...(['dogs', 'cats', 'kids'] as const).map((g) =>
+    dog.goodWith[g] === 'yes' ? t(`good.${g}`) : dog.goodWith[g] === 'no' ? t(`notGood.${g}`) : null,
+  ),
+  dog.neutered ? t('fact.neutered') : null,
+  dog.vaccinated ? t('fact.vaccinated') : null,
+  dog.microchipped ? t('fact.microchipped') : null,
+].filter((f): f is string => f !== null);
+const since = dog.dateIn
+  ? new Date(dog.dateIn).toLocaleDateString(lang === 'pt' ? 'pt-PT' : 'en-GB', { month: 'long', year: 'numeric' })
+  : null;
+const badge = dog.status === 'reserved' ? t('status.reserved') : dog.status === 'fostered' ? t('status.fostered') : null;
+const pageUrl = new URL(`/${lang}/dogs/${dog.slug}/`, Astro.url).href;
+const mail = `mailto:${DOG_EMAIL}?subject=${encodeURIComponent(dog.name)}&body=${encodeURIComponent(pageUrl)}`;
+---
+
+<Layout lang={lang} title={dog.name} description={summary(about) ?? t('dogs.intro')} image={dog.photos[0]}>
+  <a href={backHref} class="mt-4 inline-flex items-center gap-1 rounded-full py-2 font-semibold hover:text-red">← {t('dogs.back')}</a>
+
+  <div class="mt-2 grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-10">
+    <!-- Photos: swipe on a phone -->
+    <div>
+      <div class="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-3xl [scrollbar-width:none]" data-gallery>
+        {dog.photos.map((src, i) => (
+          <img
+            src={src}
+            alt={t('dog.photo', { n: i + 1, name: dog.name })}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+            class="aspect-[4/5] w-full shrink-0 snap-center rounded-3xl bg-cream object-cover sm:aspect-[4/3]"
+          />
+        ))}
+      </div>
+      {dog.photos.length > 1 && (
+        <div class="mt-3 flex justify-center gap-2" aria-hidden="true" data-dots>
+          {dog.photos.map((_, i) => <span class:list={['h-2.5 w-2.5 rounded-full', i === 0 ? 'bg-near-black' : 'bg-black/25']}></span>)}
+        </div>
+      )}
+    </div>
+
+    <div>
+      {badge && <span class="inline-block rounded-full bg-red px-3 py-1 text-sm font-semibold text-white">{badge}</span>}
+      <h1 class="mt-1 font-heading text-5xl break-words uppercase sm:text-6xl">{dog.name}</h1>
+      {facts.length > 0 && (
+        <ul class="mt-3 flex flex-wrap gap-1.5" aria-label={t('dog.facts')}>
+          {facts.map((f) => <li class="rounded-full bg-cream px-3 py-1 text-sm font-medium">{f}</li>)}
+        </ul>
+      )}
+      {since && <p class="mt-3 text-sm text-black/70">{t('fact.since', { date: since })}</p>}
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href={mail} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{t('dog.email', { name: dog.name })}</a>
+        <button type="button" data-share data-url={pageUrl} data-title={dog.name} data-copied={t('dog.copied')} class="rounded-full border-2 border-black px-5 py-2 font-semibold">
+          {t('dog.share')}
+        </button>
+      </div>
+
+      {about && (
+        <section class="mt-8">
+          <h2 class="font-heading text-2xl uppercase">{t('dog.about', { name: dog.name })}</h2>
+          <div class="mt-2 space-y-3 text-lg leading-relaxed">
+            {about.split(/\n\s*\n|\n/).filter((p) => p.trim()).map((p) => <p>{p}</p>)}
+          </div>
+        </section>
+      )}
+      {dog.specialNeeds && (
+        <section class="mt-6 rounded-2xl bg-cream p-4">
+          <h2 class="font-semibold">{t('dog.special')}</h2>
+          <p class="mt-1">{dog.specialNeeds}</p>
+        </section>
+      )}
+    </div>
+  </div>
+
+  <section class="mt-10 grid gap-4 sm:grid-cols-2">
+    <div class="rounded-3xl bg-cream p-6">
+      <h2 class="font-heading text-2xl uppercase">{t('dog.interested', { name: dog.name })}</h2>
+      <p class="mt-2">{t('dog.interestedText', { name: dog.name })}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href={`/${lang}/adopt/`} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{t('dog.howToAdopt')}</a>
+        <a href={mail} class="rounded-full border-2 border-black px-5 py-2 font-semibold">{t('dog.email', { name: dog.name })}</a>
+      </div>
+    </div>
+    <div class="rounded-3xl bg-near-black p-6 text-white">
+      <p class="text-lg">{t('dog.donateText', { name: dog.name })}</p>
+      <a href={`/${lang}/donate/`} class="mt-4 inline-block rounded-full bg-red px-5 py-2.5 font-semibold text-white">{t('nav.donate')}</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Photo dots follow the swiping.
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const dots = document.querySelectorAll<HTMLElement>('[data-dots] span');
+  gallery?.addEventListener('scroll', () => {
+    const current = Math.round(gallery.scrollLeft / gallery.clientWidth);
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('bg-near-black', i === current);
+      dot.classList.toggle('bg-black/25', i !== current);
+    });
+  }, { passive: true });
+
+  // Share: the phone's own share sheet (WhatsApp, Facebook…), or copy the link on a computer.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-share]')) {
+    button.addEventListener('click', async () => {
+      const { url = location.href, title = document.title, copied = 'Copied' } = button.dataset;
+      if (navigator.share) {
+        try { await navigator.share({ title, url }); } catch { /* closed by the visitor */ }
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      const label = button.textContent;
+      button.textContent = copied;
+      setTimeout(() => (button.textContent = label), 2000);
+    });
+  }
+</script>

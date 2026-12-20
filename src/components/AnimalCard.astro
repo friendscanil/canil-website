@@ -1,0 +1,39 @@
+---
+// Animal card, design option C: cream card, rounded square photo, name, fact pills, "Meet <name>".
+import { type Lang, useTranslations } from '../i18n/ui';
+import { type Animal, cardFacts } from '../lib/animals';
+
+interface Props {
+  animal: Animal;
+  lang: Lang;
+  href: string;
+  /** The first few cards load their photo straight away; the rest when scrolled to. */
+  eager?: boolean;
+}
+
+const { animal: a, lang, href, eager = false } = Astro.props;
+const t = useTranslations(lang);
+const badge = a.status === 'reserved' ? t('status.reserved') : a.status === 'fostered' ? t('status.fostered') : null;
+---
+
+<a href={href} class="group block rounded-3xl bg-cream p-2 shadow-sm transition hover:shadow-md focus-visible:outline-3 focus-visible:outline-red">
+  <div class="relative">
+    <img
+      src={a.photos[0]}
+      alt=""
+      width="400"
+      height="400"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      class="aspect-square w-full rounded-2xl bg-beige object-cover"
+    />
+    {badge && <span class="absolute top-2 left-2 rounded-full bg-red px-2.5 py-0.5 text-xs font-semibold text-white sm:text-sm">{badge}</span>}
+  </div>
+  <div class="px-2 pt-3 pb-2">
+    <h2 class="font-heading text-2xl leading-tight break-words uppercase sm:text-3xl">{a.name}</h2>
+    <div class="mt-1 flex flex-wrap gap-1">
+      {cardFacts(t, a).map((f) => <span class="rounded-full bg-white px-2 py-0.5 text-xs font-medium sm:text-sm">{f}</span>)}
+    </div>
+    <p class="mt-3 text-sm font-semibold text-red group-hover:underline">{t('dogs.meet', { name: a.name })} →</p>
+  </div>
+</a>
