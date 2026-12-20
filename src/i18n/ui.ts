@@ -83,6 +83,7 @@ export const ui = {
     'dog.facts': 'Facts',
     'dog.special': 'Special needs',
     // Shared texts on the dog pages (from Holly, 2026-12-20). They move to site_texts when admins can edit texts.
+    'mission.title': 'Our mission',
     'mission.text': 'Every animal deserves the second chance to be someone’s beloved family member. We do our best at the Canil de Portimao to ensure our animals go to the right family. Help us out by reaching out - let us know what you are looking for, come to visit and spend time with our dogs, and allow us to help you match make! We have fantastic adoption reviews, and love to stay in touch after an adoption too. Our animals are well-loved, and we do our very best for them.',
     'mission.contact': 'Get in touch',
     'walk.title': 'Would you like to volunteer?',
@@ -168,6 +169,7 @@ export const ui = {
     'dog.about': 'Sobre {name}',
     'dog.facts': 'Características',
     'dog.special': 'Necessidades especiais',
+    'mission.title': 'A nossa missão',
     'mission.text': 'Todos os animais merecem a segunda oportunidade de ser o membro querido de uma família. Fazemos o nosso melhor no Canil de Portimão para garantir que os nossos animais vão para a família certa. Ajude-nos falando connosco - diga-nos o que procura, venha visitar-nos e passar tempo com os nossos cães, e deixe-nos ajudar a encontrar o par perfeito! Temos excelentes avaliações de adoções, e adoramos manter o contacto depois de uma adoção. Os nossos animais são muito amados, e fazemos o nosso melhor por eles.',
     'mission.contact': 'Fale connosco',
     'walk.title': 'Gostaria de ser voluntário?',

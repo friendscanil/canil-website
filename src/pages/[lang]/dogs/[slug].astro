@@ -45,15 +45,17 @@ const mail = `mailto:${DOG_EMAIL}?subject=${encodeURIComponent(dog.name)}&body=$
   <div class="mt-2 grid gap-6 md:grid-cols-[3fr_2fr] md:items-start lg:gap-10">
     <!-- Photos: swipe on a phone -->
     <div>
-      <div class="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-3xl [scrollbar-width:none]" data-gallery>
+      <div class="flex snap-x snap-mandatory items-center gap-2 overflow-x-auto [scrollbar-width:none]" data-gallery>
         {dog.photos.map((src, i) => (
-          <img
-            src={src}
-            alt={t('dog.photo', { n: i + 1, name: dog.name })}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            fetchpriority={i === 0 ? 'high' : undefined}
-            class="h-[min(75vh,44rem)] w-full shrink-0 snap-center rounded-3xl bg-cream object-contain"
-          />
+          <div class="flex w-full shrink-0 snap-center justify-center">
+            <img
+              src={src}
+              alt={t('dog.photo', { n: i + 1, name: dog.name })}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              class="h-auto max-h-[min(75vh,44rem)] w-auto max-w-full rounded-3xl"
+            />
+          </div>
         ))}
       </div>
       {dog.photos.length > 1 && (
