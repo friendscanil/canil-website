@@ -13,6 +13,8 @@ const params = Astro.url.searchParams;
 const tab: Tab = (params.get('tab') as Tab) in TABS ? (params.get('tab') as Tab) : 'site';
 const search = (params.get('q') ?? '').trim().slice(0, 50);
 const PAGE = 60;
+// "Show more" asks for the next 60 on top of what is shown.
+const shown = Math.min(Math.max(Number(params.get('n')) || PAGE, PAGE), 1000);
 
 // Signed in as an admin, so this sees every dog (the database checks that).
 const supabase = createSupabase(Astro.request, Astro.cookies);
@@ -20,10 +22,13 @@ let query = supabase
   .from('animals')
   .select('id, name, status, slug, date_in, animal_photos(storage_path, is_cover, position)', { count: 'exact' })
   .eq('species', 'dog')
-  .in('status', [...TABS[tab].statuses])
+  // Recently changed first, so a dog you just moved is at the top of its new tab.
+  .order('updated_at', { ascending: false })
   .order('date_in', { ascending: false, nullsFirst: false })
   .order('name')
-  .limit(PAGE);
+  .limit(shown);
+// A search looks through all dogs, whatever their status; otherwise show the tab.
+if (!search) query = query.in('status', [...TABS[tab].statuses]);
 if (search) query = query.ilike('name', `%${search.replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
 const { data, count, error } = await query;
 
@@ -44,7 +49,8 @@ const to = params.get('to') as Status | null;
 const errorMessage = params.get('error');
 
 // Where the buttons send you back to: this tab and search, without the message.
-const back = `/admin?tab=${tab}${search ? `&q=${encodeURIComponent(search)}` : ''}`;
+const back = `/admin?tab=${tab}${search ? `&q=${encodeURIComponent(search)}` : ''}${shown > PAGE ? `&n=${shown}` : ''}`;
+const moreHref = `/admin?tab=${tab}${search ? `&q=${encodeURIComponent(search)}` : ''}&n=${shown + PAGE}#more`;
 // The quick buttons shown for each dog, depending on its status now.
 const quick = (s: Status): Status[] =>
   s === 'available' ? ['reserved', 'adopted'] :
@@ -80,8 +86,8 @@ const quick = (s: Status): Status[] =>
     {(Object.keys(TABS) as Tab[]).map((t) => (
       <a
         href={`/admin?tab=${t}`}
-        class:list={['shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap', t === tab ? 'bg-near-black text-white' : 'text-black/70']}
-        aria-current={t === tab ? 'page' : undefined}
+        class:list={['shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap', t === tab && !search ? 'bg-near-black text-white' : 'text-black/70']}
+        aria-current={t === tab && !search ? 'page' : undefined}
       >{TABS[t].label} <span class="opacity-60">{tabCount(t)}</span></a>
     ))}
   </nav>
@@ -98,12 +104,18 @@ const quick = (s: Status): Status[] =>
     />
     <button class="rounded-full bg-near-black px-4 py-2.5 font-semibold text-white">Find</button>
   </form>
+  {search && (
+    <p class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <span>Searching <b>all dogs</b> for “{search}”: {count ?? 0} found</span>
+      <a href={`/admin?tab=${tab}`} class="font-semibold text-red underline underline-offset-4">Clear search</a>
+    </p>
+  )}
 
   {error && <p class="mt-4 rounded-2xl bg-red p-3 text-white">Could not load the dogs. Please reload the page.</p>}
 
   <ul class="mt-4 grid gap-2">
-    {dogs.map((d) => (
-      <li class="flex items-center gap-3 rounded-2xl bg-cream p-2 pr-3">
+    {dogs.map((d, i) => (
+      <li id={i === shown - PAGE && i > 0 ? 'more' : undefined} class="flex scroll-mt-20 items-center gap-3 rounded-2xl bg-cream p-2 pr-3">
         <a href={`/admin/dogs/${d.id}`} class="flex min-w-0 flex-1 items-center gap-3">
           {d.photo ? (
             <img src={d.photo} alt="" loading="lazy" class="h-16 w-16 shrink-0 rounded-xl object-cover object-[50%_25%]" />
@@ -135,7 +147,10 @@ const quick = (s: Status): Status[] =>
     <p class="mt-4 rounded-2xl bg-cream p-6 text-center">{search ? `No dog called “${search}” here.` : 'No dogs here yet.'}</p>
   )}
   {(count ?? 0) > dogs.length && (
-    <p class="mt-4 text-center text-sm text-black/60">Showing the newest {dogs.length} of {count}. Use the search to find others.</p>
+    <div class="mt-4 text-center">
+      <a href={moreHref} class="inline-block rounded-full border-2 border-black bg-white px-6 py-2.5 font-semibold">Show more</a>
+      <p class="mt-2 text-sm text-black/60">Showing {dogs.length} of {count}</p>
+    </div>
   )}
 
   <form method="post" action="/auth/signout" class="mt-10">
