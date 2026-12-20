@@ -2,7 +2,7 @@
 // The frame of every public page: menu (design option A), page content and footer.
 import '../styles/global.css';
 import { type Lang, useTranslations } from '../i18n/ui';
-import { DOG_EMAIL, FACEBOOK, INSTAGRAM } from '../lib/site';
+import { CANIL_ADDRESS, DOG_EMAIL, FACEBOOK, INSTAGRAM, MAP_URL } from '../lib/site';
 
 interface Props {
   lang: Lang;
@@ -95,7 +95,8 @@ const isCurrent = (href: string) => here.startsWith(href);
           <p class="font-heading text-2xl uppercase">{t('footer.visit')}</p>
           <p class="mt-2"><b>{t('footer.walks')}:</b> {t('footer.walksWhen')}</p>
           <p class="mt-2"><b>{t('footer.canil')}:</b> {t('footer.canilWhen')}</p>
-          {/* TODO: address and map link (open question #13) */}
+          <p class="mt-3">Canil de Portimão<br />{CANIL_ADDRESS.map((line) => <>{line}<br /></>)}</p>
+          <a href={MAP_URL} rel="noopener" class="mt-1 inline-block font-semibold underline underline-offset-4">📍 {t('footer.map')}</a>
         </div>
         <div>
           <p class="font-heading text-2xl uppercase">{t('footer.social')}</p>
