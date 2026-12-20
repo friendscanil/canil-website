@@ -28,7 +28,7 @@ A website for **Friends of Canil Portimão**, a volunteer non-profit (associaç�
 ## Scope: the whole site is rebuilt
 
 This is a **complete replacement** of friendscanilportimao.com, not just an animal database bolted onto the old site.
-- **Every page of the current Canva site** gets a new version on this site, with its content carried over (and tidied up). Nothing stays on Canva. The page list below is the starting point, and it is checked against the live Canva site in the content inventory step.
+- **Every page of the current Canva site** gets a new version on this site, with its content carried over **in its original wording**. Nothing stays on Canva. The page list below is the starting point, and it is checked against the live Canva site in the content inventory step.
 - The **animal pages** (overview, detail, adopted) replace the Notion pages and get a new design, not a copy of Notion's look.
 - **One design for everything**: home, animal pages, content pages and the admin screens share the same colours, fonts, components and tone. It must look good and work fast on a phone first, because most visitors arrive from a link shared on social media.
 - Design happens in two moments: a **design direction** (logo use, colours, fonts, the look of an animal card) agreed before the public pages are built, and **polish** at the end. Until the direction is agreed, keep pages plain and functional.
@@ -46,9 +46,9 @@ This is a **complete replacement** of friendscanilportimao.com, not just an anim
 8. Connect with us (Facebook + Instagram) and **Volunteer with us** (Learn more)
 9. Footer: Get social (Facebook, Instagram)
 
-**All texts of the old site are in `content/current-site.md`.** The old site has only three pages (Home, What can you do, Contact) plus the Notion dog and cat views. The new site splits the long "What can you do" page into clear pages: How to adopt (4 steps), Get involved (dog walking, Puppyland, foster), and Donate.
+**All texts of the old site are in `content/current-site.md`.** **Keep the original wording** (Holly, 2026-12-20): a lot of thought went into these texts, so don't rewrite, shorten or "tidy" them, and keep their style (e.g. "9am", not "9:00"). Only fix a clear typo, and say so. If a text needs to change to fit the new site, ask Holly. The old site has only three pages (Home, What can you do, Contact) plus the Notion dog and cat views. The new site splits the long "What can you do" page into clear pages: How to adopt (4 steps), Get involved (dog walking, Puppyland, foster), and Donate.
 
-**Key facts that must appear on the new site:** dog walking mornings Tuesday and Thursday (9:00 in summer, 9:30 in the cooler months); cat visits (and canil visits for dogs) weekdays 14:00–16:00; Puppyland (puppy socialisation in Lagoa, daily shifts); Facebook and Instagram links; donation details.
+**Key facts that must appear on the new site:** dog walking mornings Tuesday and Thursday (9:00 in summer, 9:30 in the cooler months); cat visits weekdays 14:00–16:00. **Dog visitors are always sent to the walking mornings**: they're the best way to meet the dogs, while weekday-afternoon visitors for dogs rarely adopt and take the team's time (Holly, 2026-12-20). So the site never invites people to visit the dogs on weekday afternoons; Puppyland (puppy socialisation in Lagoa, daily shifts); Facebook and Instagram links; donation details.
 
 **Look and feel: keep it.** The new site keeps roughly the same look and feel as the Canva site: the line-drawing dog and cat logo and illustrations, the rounded bubbly display font for headings, warm beige/cream backgrounds, bright red accents, black text and photo cards with rounded corners. It is a refresh, not a new brand.
 
