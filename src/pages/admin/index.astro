@@ -1,26 +1,144 @@
 ---
+// The admin home: all dogs, in tabs, with one-tap status changes.
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createSupabase } from '../../lib/supabase';
+import { photoUrl } from '../../lib/photos';
+import { STATUS_LABEL, STATUS_STYLE, TABS, type Status, type Tab } from '../../lib/admin';
 
 export const prerender = false;
 
 // src/middleware.ts only lets signed-in admins get here.
 const admin = Astro.locals.admin!;
+const params = Astro.url.searchParams;
+const tab: Tab = (params.get('tab') as Tab) in TABS ? (params.get('tab') as Tab) : 'site';
+const search = (params.get('q') ?? '').trim().slice(0, 50);
+const PAGE = 60;
+
+// Signed in as an admin, so this sees every dog (the database checks that).
+const supabase = createSupabase(Astro.request, Astro.cookies);
+let query = supabase
+  .from('animals')
+  .select('id, name, status, slug, date_in, animal_photos(storage_path, is_cover, position)', { count: 'exact' })
+  .eq('species', 'dog')
+  .in('status', [...TABS[tab].statuses])
+  .order('date_in', { ascending: false, nullsFirst: false })
+  .order('name')
+  .limit(PAGE);
+if (search) query = query.ilike('name', `%${search.replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
+const { data, count, error } = await query;
+
+// Counts for the tabs.
+const { data: allStatuses } = await supabase.from('animals').select('status').eq('species', 'dog');
+const tabCount = (t: Tab) => (allStatuses ?? []).filter((a) => (TABS[t].statuses as readonly Status[]).includes(a.status)).length;
+
+const dogs = (data ?? []).map((d) => {
+  const cover = d.animal_photos.find((p) => p.is_cover) ?? d.animal_photos[0];
+  return { ...d, photo: cover ? photoUrl(cover.storage_path) : null };
+});
+
+// Message after a status change, with Undo.
+const done = params.get('done');
+const doneDog = done ? ((await supabase.from('animals').select('name').eq('id', done).maybeSingle()).data?.name ?? null) : null;
+const from = params.get('from') as Status | null;
+const to = params.get('to') as Status | null;
+const errorMessage = params.get('error');
+
+// Where the buttons send you back to: this tab and search, without the message.
+const back = `/admin?tab=${tab}${search ? `&q=${encodeURIComponent(search)}` : ''}`;
+// The quick buttons shown for each dog, depending on its status now.
+const quick = (s: Status): Status[] =>
+  s === 'available' ? ['reserved', 'adopted'] :
+  s === 'reserved' ? ['available', 'adopted'] :
+  s === 'fostered' ? ['available', 'adopted'] :
+  s === 'draft' ? ['available'] :
+  s === 'adopted' ? ['available'] : [];
 ---
 
-<AdminLayout title="Admin">
-  <h1 class="text-2xl font-bold">Hello{admin.name ? `, ${admin.name.split(' ')[0]}` : ''} 👋</h1>
-  <p class="mt-2 text-stone-600">Signed in as <strong>{admin.email}</strong></p>
+<AdminLayout title="Dogs">
+  {doneDog && from && to && (
+    <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-near-black p-3 pl-4 text-white" role="status">
+      <p><b>{doneDog}</b> is now <b>{STATUS_LABEL[to]}</b></p>
+      <form method="post" action="/admin/api/animals/status">
+        <input type="hidden" name="id" value={done} />
+        <input type="hidden" name="status" value={from} />
+        <input type="hidden" name="back" value={back} />
+        <button class="rounded-full bg-white px-4 py-1.5 font-semibold text-black">Undo</button>
+      </form>
+    </div>
+  )}
+  {errorMessage && <p class="mb-4 rounded-2xl bg-red p-3 font-semibold text-white" role="alert">{errorMessage}</p>}
 
-  <p class="mt-8 rounded-lg bg-amber-100 p-3">
-    The animal list and the add-an-animal form will appear here soon.
-  </p>
+  <div class="flex items-end justify-between gap-3">
+    <div>
+      <p class="text-sm text-black/60">Hello{admin.name ? `, ${admin.name.split(' ')[0]}` : ''}</p>
+      <h1 class="font-heading text-4xl uppercase">Dogs</h1>
+    </div>
+    <a href="/admin/dogs/new" class="rounded-full bg-red px-5 py-3 font-semibold text-white shadow-sm">+ Add a dog</a>
+  </div>
 
-  <!-- TEMPORARY: remove with src/pages/admin/photo-test.astro in roadmap step 6. -->
-  <a href="/admin/photo-test" class="mt-4 block underline">Try photo upload (test page)</a>
+  <nav class="mt-5 flex gap-1 overflow-x-auto rounded-full bg-cream p-1 [scrollbar-width:none]" aria-label="Show">
+    {(Object.keys(TABS) as Tab[]).map((t) => (
+      <a
+        href={`/admin?tab=${t}`}
+        class:list={['shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap', t === tab ? 'bg-near-black text-white' : 'text-black/70']}
+        aria-current={t === tab ? 'page' : undefined}
+      >{TABS[t].label} <span class="opacity-60">{tabCount(t)}</span></a>
+    ))}
+  </nav>
 
-  <form method="post" action="/auth/signout" class="mt-8">
-    <button type="submit" class="w-full rounded-xl border border-stone-400 px-4 py-3 font-medium">
-      Sign out
-    </button>
+  <form method="get" action="/admin" class="mt-3 flex gap-2" role="search">
+    <input type="hidden" name="tab" value={tab} />
+    <input
+      type="search"
+      name="q"
+      value={search}
+      placeholder="Find a dog by name"
+      class="min-w-0 flex-1 rounded-full border border-black/20 bg-white px-4 py-2.5"
+      aria-label="Find a dog by name"
+    />
+    <button class="rounded-full bg-near-black px-4 py-2.5 font-semibold text-white">Find</button>
+  </form>
+
+  {error && <p class="mt-4 rounded-2xl bg-red p-3 text-white">Could not load the dogs. Please reload the page.</p>}
+
+  <ul class="mt-4 grid gap-2">
+    {dogs.map((d) => (
+      <li class="flex items-center gap-3 rounded-2xl bg-cream p-2 pr-3">
+        <a href={`/admin/dogs/${d.id}`} class="flex min-w-0 flex-1 items-center gap-3">
+          {d.photo ? (
+            <img src={d.photo} alt="" loading="lazy" class="h-16 w-16 shrink-0 rounded-xl object-cover object-[50%_25%]" />
+          ) : (
+            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white text-xs text-black/50">No photo</span>
+          )}
+          <span class="min-w-0">
+            <span class="block truncate text-lg font-semibold">{d.name}</span>
+            <span class:list={['mt-0.5 inline-block rounded-full px-2 py-0.5 text-xs font-semibold', STATUS_STYLE[d.status]]}>{STATUS_LABEL[d.status]}</span>
+          </span>
+        </a>
+        <div class="flex shrink-0 flex-col gap-1 sm:flex-row">
+          {quick(d.status).map((s) => (
+            <form method="post" action="/admin/api/animals/status">
+              <input type="hidden" name="id" value={d.id} />
+              <input type="hidden" name="status" value={s} />
+              <input type="hidden" name="back" value={back} />
+              <button class:list={['w-full rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap', s === 'adopted' ? 'bg-red text-white' : 'bg-white ring-1 ring-black/20']}>
+                {s === 'available' && d.status === 'draft' ? 'Publish' : STATUS_LABEL[s]}
+              </button>
+            </form>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  {dogs.length === 0 && !error && (
+    <p class="mt-4 rounded-2xl bg-cream p-6 text-center">{search ? `No dog called “${search}” here.` : 'No dogs here yet.'}</p>
+  )}
+  {(count ?? 0) > dogs.length && (
+    <p class="mt-4 text-center text-sm text-black/60">Showing the newest {dogs.length} of {count}. Use the search to find others.</p>
+  )}
+
+  <form method="post" action="/auth/signout" class="mt-10">
+    <button type="submit" class="w-full rounded-full border-2 border-black px-4 py-3 font-semibold">Sign out ({admin.email})</button>
   </form>
 </AdminLayout>
