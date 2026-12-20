@@ -5,6 +5,23 @@
 import type { Lang } from '../i18n/ui';
 
 const en = {
+  home: {
+    tiles: {
+      adopt: 'Adoption process',
+      dogs: 'Dogs for adoption',
+      cats: 'Meet the cats: weekdays between 14:00–16:00',
+      involved: 'Get involved',
+      donate: 'Donate',
+      foster: 'Foster',
+    },
+    about: 'Friends of Canil de Portimão (FCP) is the registered Non-Profit Organisation of volunteers who take care of the Canil de Portimão’s dogs and cats and help find them suitable homes. We are always in need of volunteers to foster animals, walk the dogs, and socialise puppies. We also highly appreciate donations as they help us to pay medical bills and crucial sterilisations. Join us in our effort to help the animals!',
+    aboutButton: 'Cats + dogs ready for homes',
+    dogsTitle: 'Dogs of the moment',
+    dogsText: 'Check out our social media for our lots of dog spotlight profiles!',
+    connect: 'Connect with us',
+    volunteer: 'Volunteer with us',
+    learnMore: 'Learn more',
+  },
   adopt: {
     title: 'Adoption process',
     steps: [
@@ -98,6 +115,23 @@ const en = {
 type PageTexts = typeof en;
 
 const pt: PageTexts = {
+  home: {
+    tiles: {
+      adopt: 'Processo de adoção',
+      dogs: 'Cães para adoção',
+      cats: 'Conheça os gatos: dias úteis entre as 14:00 e as 16:00',
+      involved: 'Ajude-nos',
+      donate: 'Doar',
+      foster: 'Famílias de acolhimento',
+    },
+    about: 'A Friends of Canil de Portimão (FCP) é a associação sem fins lucrativos de voluntários que cuidam dos cães e gatos do Canil de Portimão e os ajudam a encontrar casas adequadas. Precisamos sempre de voluntários para acolher animais, passear os cães e socializar cachorros. Também agradecemos muito os donativos, que nos ajudam a pagar as contas do veterinário e as esterilizações, tão importantes. Junte-se a nós para ajudar os animais!',
+    aboutButton: 'Gatos e cães prontos para um lar',
+    dogsTitle: 'Cães do momento',
+    dogsText: 'Veja nas nossas redes sociais muitos mais perfis de cães em destaque!',
+    connect: 'Siga-nos',
+    volunteer: 'Seja voluntário',
+    learnMore: 'Saber mais',
+  },
   adopt: {
     title: 'Processo de adoção',
     steps: [

@@ -1,23 +1,101 @@
 ---
+// Home: the old site's home page, top to bottom, in the new design.
+// The "Volunteer spotlight" comes back once volunteers can edit it in the admin.
 import Layout from '../../layouts/Layout.astro';
-import { languages, type Lang, useTranslations } from '../../i18n/ui';
+import AnimalCard from '../../components/AnimalCard.astro';
+import { isLang, useTranslations } from '../../i18n/ui';
+import { pageTexts } from '../../content/pages';
+import { dogsOfTheMoment } from '../../lib/animals';
+import { FACEBOOK, INSTAGRAM } from '../../lib/site';
 
-// Build one static page per language: /en/ and /pt/
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
+export const prerender = false;
 
-const lang = Astro.params.lang as Lang;
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
+const p = pageTexts(lang);
+const h = p.home;
+const dogs = await dogsOfTheMoment(4);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+
+const tiles = [
+  { label: h.tiles.adopt, href: `/${lang}/adopt/`, photo: 'dog-jack-russell-giving-paw', focus: '50% 60%' },
+  { label: h.tiles.dogs, href: `/${lang}/dogs/`, photo: 'dog-black-white-tongue-out', focus: '50% 30%' },
+  { label: h.tiles.cats, href: `/${lang}/cats/`, photo: 'kittens-in-basket', focus: '50% 50%' },
+  { label: h.tiles.involved, href: `/${lang}/get-involved/`, photo: 'volunteers-cuddling-black-dog', focus: '50% 40%' },
+  { label: h.tiles.donate, href: `/${lang}/donate/`, photo: 'dog-shepherd-mix-by-pool', focus: '50% 40%' },
+  { label: h.tiles.foster, href: `/${lang}/get-involved/#foster`, photo: 'dog-black-white-lying-down', focus: '50% 40%' },
+];
 ---
 
-<Layout lang={lang}>
-  <section class="py-16 text-center">
-    <p class="text-6xl" aria-hidden="true">🐶 🐱</p>
-    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">{t('home.title')}</h1>
-    <p class="mx-auto mt-4 max-w-xl text-lg">{t('home.intro')}</p>
-    <p class="mt-8 inline-block rounded-full bg-amber-200 px-4 py-2 text-sm font-medium">
-      {t('home.comingSoon')}
-    </p>
+<Layout lang={lang} description={h.about} image="/photos/hero-volunteers-with-dog.webp">
+  <!-- Hero -->
+  <section class="relative mt-4 overflow-hidden rounded-3xl">
+    <img src="/photos/hero-volunteers-with-dog.webp" alt="" width="1200" height="1500" fetchpriority="high" class="h-[34rem] w-full object-cover object-[50%_30%] sm:h-[36rem]" />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+    <div class="absolute inset-x-0 bottom-0 p-6 text-white">
+      <h1><span class="brand-mask block h-28 w-40 sm:h-36 sm:w-52" style="--src:url(/brand/logo-white.svg)" role="img" aria-label={t('site.name')}></span></h1>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href={`/${lang}/dogs/`} class="rounded-full bg-white px-5 py-2.5 font-semibold text-black">{h.tiles.dogs}</a>
+        <a href={`/${lang}/cats/`} class="rounded-full bg-white px-5 py-2.5 font-semibold text-black">{p.adopt.seeCats}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Six photo tiles -->
+  <nav class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3" aria-label={t('site.name')}>
+    {tiles.map((tile) => (
+      <a href={tile.href} class="group relative block overflow-hidden rounded-3xl">
+        <img src={`/photos/${tile.photo}.webp`} alt="" width="600" height="600" loading="lazy" class="aspect-square w-full object-cover transition group-hover:scale-105" style={`object-position:${tile.focus}`} />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
+        <span class="absolute inset-x-0 bottom-0 p-3 text-base leading-tight font-semibold text-white sm:p-4 sm:text-lg">{tile.label} →</span>
+      </a>
+    ))}
+  </nav>
+
+  <!-- About -->
+  <section class="mt-8 rounded-3xl bg-cream p-6">
+    <p class="text-lg leading-relaxed">{h.about}</p>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <a href={`/${lang}/dogs/`} class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{h.aboutButton}</a>
+      <a href={`/${lang}/donate/`} class="rounded-full bg-red px-5 py-2.5 font-semibold text-white">{t('nav.donate')}</a>
+    </div>
+  </section>
+
+  <!-- Dogs of the moment -->
+  {dogs.length > 0 && (
+    <section class="mt-10">
+      <h2 class="font-heading text-3xl uppercase sm:text-4xl">{h.dogsTitle}</h2>
+      <p class="mt-2 text-lg">{h.dogsText}</p>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+        {dogs.map((dog) => <AnimalCard animal={dog} lang={lang} href={`/${lang}/dogs/${dog.slug}/`} />)}
+      </div>
+      <a href={`/${lang}/dogs/`} class="mt-4 inline-block rounded-full border-2 border-black px-5 py-2 font-semibold">{h.tiles.dogs} →</a>
+    </section>
+  )}
+
+  <!-- The cat team -->
+  <section class="mt-10 grid items-center gap-6 rounded-3xl bg-near-black p-6 text-white md:grid-cols-[3fr_2fr]">
+    <div>
+      <h2 class="font-heading text-3xl uppercase sm:text-4xl">{p.cats.title}</h2>
+      <p class="mt-3 text-lg leading-relaxed">{p.cats.text}</p>
+      <a href={`/${lang}/cats/`} class="mt-5 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-black">{p.adopt.seeCats} →</a>
+    </div>
+    <img src="/photos/cat-tortie-on-blanket.webp" alt="" width="800" height="514" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+  </section>
+
+  <!-- Connect / Volunteer -->
+  <section class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="rounded-3xl bg-cream p-6">
+      <h2 class="font-heading text-2xl uppercase sm:text-3xl">{h.connect}</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href={FACEBOOK} rel="noopener" class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">Facebook</a>
+        <a href={INSTAGRAM} rel="noopener" class="rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">Instagram</a>
+      </div>
+    </div>
+    <div class="rounded-3xl bg-red p-6 text-white">
+      <h2 class="font-heading text-2xl uppercase sm:text-3xl">{h.volunteer}</h2>
+      <a href={`/${lang}/get-involved/`} class="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-black">{h.learnMore} →</a>
+    </div>
   </section>
 </Layout>

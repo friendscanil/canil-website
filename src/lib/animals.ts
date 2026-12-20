@@ -118,6 +118,16 @@ export async function listedDogs(): Promise<Animal[]> {
   return (data ?? []).map(toAnimal).filter((a) => a.photos.length > 0);
 }
 
+/** "Dogs of the moment" on the home page: the dogs volunteers marked, or else the ones waiting longest. */
+export async function dogsOfTheMoment(count = 3): Promise<Animal[]> {
+  const base = () => publicSupabase().from('animals').select(PUBLIC_COLUMNS).eq('species', 'dog').in('status', LISTED_STATUSES);
+  const { data: featured, error } = await base().eq('featured', true).order('updated_at', { ascending: false }).limit(count);
+  if (error) throw new Error(`Could not read the dogs: ${error.message}`);
+  if (featured && featured.length > 0) return featured.map(toAnimal).filter((a) => a.photos.length > 0);
+  const { data: waiting } = await base().order('date_in', { ascending: true, nullsFirst: false }).limit(count);
+  return (waiting ?? []).map(toAnimal).filter((a) => a.photos.length > 0);
+}
+
 /** Adopted dogs with a photo, most recently adopted first, for Happy endings. */
 export async function adoptedDogs(limit: number): Promise<{ dogs: (Animal & { adoptedDate: string | null })[]; total: number }> {
   const { data, error, count } = await publicSupabase()
