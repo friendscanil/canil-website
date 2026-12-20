@@ -1,0 +1,154 @@
+---
+// Admin "Texts" → one page: every text in the order it appears, English with Portuguese below.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { createSupabase } from '../../../lib/supabase';
+import { canTranslate } from '../../../lib/translate';
+import { MAX_TEXT } from '../../../lib/site-texts';
+import { TEXT_GROUPS, originalText, shownText, type StoredText } from '../../../content/editable';
+
+export const prerender = false;
+
+const group = TEXT_GROUPS.find((g) => g.slug === Astro.params.group);
+if (!group) return Astro.redirect('/admin/texts');
+
+const supabase = createSupabase(Astro.request, Astro.cookies);
+const { data: rows } = await supabase
+  .from('site_texts')
+  .select('key, text_en, text_pt, text_pt_reviewed')
+  .in('key', group.texts.map((t) => t.key));
+const stored = new Map<string, StoredText>((rows ?? []).map((r) => [r.key, r]));
+const translationOn = canTranslate();
+
+const texts = group.texts.map((text) => {
+  const row = stored.get(text.key);
+  const pt = shownText(text, row, 'pt');
+  const en = shownText(text, row, 'en');
+  const ptState = !row || (row.text_en === originalText(text, 'en') && !row.text_pt_reviewed)
+    ? 'Original'
+    : row.text_pt_reviewed ? '✓ Checked by a volunteer'
+    : row.text_pt ? 'Translated automatically'
+    : translationOn ? 'Being translated…' : 'Not translated yet: shows the English';
+  return {
+    ...text,
+    en,
+    pt,
+    ptState,
+    changed: Boolean(row),
+    originalEn: originalText(text, 'en'),
+    originalPt: originalText(text, 'pt'),
+    rows: text.short ? 1 : Math.min(14, Math.max(3, Math.ceil(en.length / 42))),
+  };
+});
+
+const saved = Astro.url.searchParams.get('saved');
+const savedNote =
+  saved === 'translating' ? ' The Portuguese follows in a few seconds.' :
+  saved === 'pt-kept' ? ' Some Portuguese texts were corrected by a volunteer earlier, so they were not changed: please check them (marked below).' : '';
+const ptKept = new Set((Astro.url.searchParams.get('kept') ?? '').split(',').filter(Boolean));
+const box = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text-base leading-relaxed';
+---
+
+<AdminLayout title={`Texts: ${group.title}`}>
+  <a href="/admin/texts" class="font-semibold underline underline-offset-4">← All texts</a>
+  <div class="mt-4 flex flex-wrap items-end justify-between gap-2">
+    <h1 class="font-heading text-3xl uppercase">{group.title}</h1>
+    <a href={`/en/${group.path}`} target="_blank" class="text-sm font-semibold underline underline-offset-4">See this page ↗</a>
+  </div>
+  <p class="mt-1 text-black/70">Change a text and tap Save. The site shows it within a few minutes.</p>
+
+  {saved && (
+    <p class="mt-4 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">✓ Saved.{savedNote}</p>
+  )}
+
+  <form id="texts" class="mt-5 grid gap-4" novalidate data-group={group.slug}>
+    {texts.map((text) => (
+      <fieldset class="rounded-3xl bg-cream p-4" data-text={text.key} data-original-en={text.originalEn} data-original-pt={text.originalPt}>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for={`en-${text.key}`} class="font-semibold">{text.label}</label>
+          {text.changed && <span class="rounded-full bg-near-black px-2.5 py-0.5 text-xs font-semibold text-white">Changed</span>}
+        </div>
+        {text.note && <p class="mt-0.5 text-sm text-black/60">{text.note}</p>}
+
+        <textarea id={`en-${text.key}`} name="en" rows={text.rows} maxlength={MAX_TEXT} class={`${box} mt-2`} data-loaded={text.en}>{text.en}</textarea>
+
+        <details class="mt-2" open={ptKept.has(text.key)}>
+          <summary class="cursor-pointer text-sm font-semibold">
+            Portuguese <span class="font-normal text-black/60">· {text.ptState}</span>
+            {ptKept.has(text.key) && <span class="ml-1 rounded-full bg-red px-2 py-0.5 text-xs text-white">Please check</span>}
+          </summary>
+          <textarea name="pt" rows={text.rows} maxlength={MAX_TEXT + 500} class={`${box} mt-2`} aria-label={`${text.label} in Portuguese`} data-loaded={text.pt}>{text.pt}</textarea>
+          <p class="mt-1 text-sm text-black/60">
+            Corrected Portuguese is never replaced automatically. Empty it to have it translated again.
+          </p>
+        </details>
+
+        <button type="button" data-reset class:list={['mt-2 text-sm font-semibold underline underline-offset-4', !text.changed && 'hidden']}>
+          ↺ Back to the original
+        </button>
+        <p class="mt-1 hidden text-sm font-semibold" data-reset-note>Goes back to the original when you save.</p>
+      </fieldset>
+    ))}
+
+    <p id="texts-message" class="hidden rounded-2xl p-3 font-semibold" role="alert"></p>
+    <div class="sticky bottom-3 z-10">
+      <button class="w-full rounded-full bg-red px-5 py-3.5 text-lg font-semibold text-white shadow-lg disabled:opacity-50">Save</button>
+    </div>
+  </form>
+</AdminLayout>
+
+<script>
+  const form = document.getElementById('texts') as HTMLFormElement;
+  const message = document.getElementById('texts-message')!;
+  const say = (text: string, error = false) => {
+    message.textContent = text;
+    message.className = `rounded-2xl p-3 font-semibold text-white ${error ? 'bg-red' : 'bg-near-black'}`;
+  };
+  const blocks = [...form.querySelectorAll<HTMLElement>('[data-text]')];
+  const field = (block: HTMLElement, name: 'en' | 'pt') => block.querySelector<HTMLTextAreaElement>(`textarea[name="${name}"]`)!;
+  const isChanged = (block: HTMLElement) =>
+    (['en', 'pt'] as const).some((name) => field(block, name).value.trim() !== (field(block, name).dataset.loaded ?? '').trim());
+
+  // "Back to the original": put the original wording in both boxes; saving makes it so.
+  for (const block of blocks) {
+    block.querySelector('[data-reset]')!.addEventListener('click', () => {
+      field(block, 'en').value = block.dataset.originalEn!;
+      field(block, 'pt').value = block.dataset.originalPt!;
+      block.querySelector('[data-reset-note]')!.classList.remove('hidden');
+    });
+  }
+
+  // Don't lose changes by leaving the page before saving.
+  let saving = false;
+  window.addEventListener('beforeunload', (event) => {
+    if (!saving && blocks.some(isChanged)) event.preventDefault();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const changed = blocks.filter(isChanged);
+    if (!changed.length) return say('Nothing changed yet.');
+    const texts = Object.fromEntries(
+      changed.map((block) => [
+        block.dataset.text!,
+        { en: field(block, 'en').value, pt: field(block, 'pt').value, pt_loaded: field(block, 'pt').dataset.loaded ?? '' },
+      ]),
+    );
+    const button = form.querySelector<HTMLButtonElement>('button:not([type])')!;
+    button.disabled = true;
+    const response = await fetch(`/admin/api/texts/group/${form.dataset.group}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ texts }),
+    });
+    if (!response.ok) {
+      button.disabled = false;
+      const body = await response.json().catch(() => null);
+      return say(body?.error ?? `Something went wrong (${response.status}). Please try again.`, true);
+    }
+    const result = await response.json();
+    const kept: string[] = result.ptKept ?? [];
+    const saved = kept.length ? 'pt-kept' : result.translating ? 'translating' : '1';
+    saving = true;
+    location.href = `${location.pathname}?saved=${saved}${kept.length ? `&kept=${kept.join(',')}` : ''}`;
+  });
+</script>

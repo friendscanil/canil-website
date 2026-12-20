@@ -4,8 +4,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 import { publicSupabase } from './animals';
 import { photoUrl } from './photos';
-import { toPortuguese } from './translate';
-import type { Lang } from '../i18n/ui';
+import { toPortuguese, toPortugueseMany } from './translate';
+import { useTranslations, type Lang } from '../i18n/ui';
+import { applyChanges, type StoredText } from '../content/editable';
 
 /** The texts that can be edited, by their key in site_texts. */
 export const EDITABLE_TEXTS = ['spotlight'] as const;
@@ -47,4 +48,60 @@ export async function translateText(supabase: SupabaseClient<Database>, key: Tex
     .eq('text_pt_reviewed', false)
     .select('key');
   return (data?.length ?? 0) > 0;
+}
+
+// ---- Page texts changed by volunteers (see src/content/editable.ts) ----
+
+const changedTexts = new WeakMap<Request, Promise<Map<string, StoredText>>>();
+
+/** The changed texts, read once per page view (the menu, page and footer share one read). */
+function loadChanges(request: Request): Promise<Map<string, StoredText>> {
+  let changes = changedTexts.get(request);
+  if (!changes) {
+    changes = (async () => {
+      try {
+        const { data, error } = await publicSupabase()
+          .from('site_texts')
+          .select('key, text_en, text_pt, text_pt_reviewed')
+          .neq('key', 'spotlight');
+        if (error) throw error;
+        return new Map((data ?? []).map((row) => [row.key, row]));
+      } catch (error) {
+        // The database can't be reached (or the page is being built): show the original texts.
+        console.error('Could not read the site texts', error);
+        return new Map<string, StoredText>();
+      }
+    })();
+    changedTexts.set(request, changes);
+  }
+  return changes;
+}
+
+/**
+ * The texts for a page: `p` (page texts, like pageTexts()) and `t` (interface texts, like useTranslations()),
+ * both with the changes volunteers made on the admin Texts page.
+ */
+export async function siteTexts(request: Request, lang: Lang) {
+  const { page, uiChanges } = applyChanges(await loadChanges(request), lang);
+  return { p: page, t: useTranslations(lang, uiChanges) };
+}
+
+/**
+ * Translates changed page texts in one go and saves them, unless a volunteer corrected the
+ * Portuguese in the meantime or the English changed again.
+ */
+export async function translateTexts(supabase: SupabaseClient<Database>, items: { key: string; english: string }[]) {
+  const portuguese = await toPortugueseMany(items.map((i) => i.english));
+  if (!portuguese) return false;
+  await Promise.all(
+    items.map((item, i) =>
+      supabase
+        .from('site_texts')
+        .update({ text_pt: portuguese[i] })
+        .eq('key', item.key)
+        .eq('text_en', item.english)
+        .eq('text_pt_reviewed', false),
+    ),
+  );
+  return true;
 }

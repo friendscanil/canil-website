@@ -1,14 +1,17 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import { languages, type Lang } from '../../../i18n/ui';
-import { BANK, pageTexts } from '../../../content/pages';
+import { isLang } from '../../../i18n/ui';
+import { BANK } from '../../../content/pages';
+import { siteTexts } from '../../../lib/site-texts';
 import { DOG_EMAIL } from '../../../lib/site';
 
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
-const lang = Astro.params.lang as Lang;
-const p = pageTexts(lang).donate;
+export const prerender = false;
+
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const { p: texts, t } = await siteTexts(Astro.request, lang);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+const p = texts.donate;
 const rows = [
   { label: p.name, value: BANK.name },
   { label: p.bank, value: BANK.bank },

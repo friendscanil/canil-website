@@ -1,11 +1,10 @@
 ---
-// Admin "Texts": texts on the site that volunteers change themselves.
-// For now: the volunteer spotlight on the home page (text + one photo).
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import { createSupabase } from '../../lib/supabase';
-import { photoUrl } from '../../lib/photos';
-import { canTranslate } from '../../lib/translate';
-import { MAX_TEXT } from '../../lib/site-texts';
+// Admin "Texts" → Volunteer spotlight on the home page (text + one photo).
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { createSupabase } from '../../../lib/supabase';
+import { photoUrl } from '../../../lib/photos';
+import { canTranslate } from '../../../lib/translate';
+import { MAX_TEXT } from '../../../lib/site-texts';
 
 export const prerender = false;
 
@@ -27,10 +26,8 @@ const savedNote =
 const input = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text-base leading-relaxed';
 ---
 
-<AdminLayout title="Texts">
-  <a href="/admin" class="font-semibold underline underline-offset-4">← All dogs</a>
-  <h1 class="mt-4 font-heading text-3xl uppercase">Texts</h1>
-  <p class="mt-1 text-black/70">Texts on the site that you can change yourself.</p>
+<AdminLayout title="Volunteer spotlight">
+  <a href="/admin/texts" class="font-semibold underline underline-offset-4">← All texts</a>
 
   {saved && (
     <p class="mt-4 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">
@@ -39,7 +36,7 @@ const input = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text
   )}
 
   <section id="spotlight" class="mt-6 rounded-3xl bg-cream p-5">
-    <h2 class="font-heading text-2xl uppercase">Volunteer spotlight</h2>
+    <h1 class="font-heading text-2xl uppercase">Volunteer spotlight</h1>
     <p class="mt-1 text-sm text-black/70">
       On the home page, under the cat team. Write who you celebrate this month and why. Leave the text empty to hide the spotlight.
     </p>
@@ -102,7 +99,7 @@ const input = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text
 </AdminLayout>
 
 <script>
-  import { shrinkPhoto } from '../../lib/shrink-photo';
+  import { shrinkPhoto } from '../../../lib/shrink-photo';
 
   async function errorText(response: Response) {
     const body = await response.json().catch(() => null);

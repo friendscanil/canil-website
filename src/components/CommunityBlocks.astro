@@ -1,14 +1,16 @@
 ---
 // The mission text and the dog walking community (Holly's wording, kept as written): on every dog page and below the
 // Dogs list, so visitors reach out and join in even if they haven't found "their" dog yet.
-import { type Lang, useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+import { siteTexts } from '../lib/site-texts';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const t = useTranslations(lang);
+// With the changes volunteers made on the admin Texts page.
+const { t } = await siteTexts(Astro.request, lang);
 ---
 
 <section class="mt-10 grid gap-4 md:grid-cols-2">

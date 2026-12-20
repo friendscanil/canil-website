@@ -43,7 +43,7 @@ They need these settings in GitHub (**Settings → Secrets and variables → Act
 
 ## Portuguese stories (DeepL)
 
-Dog stories are written in English and translated into European Portuguese with DeepL's free API (500,000 characters a month) when a volunteer saves, in the background. A translation a volunteer corrected by hand is never replaced automatically.
+Dog stories and site texts are written in English and translated into European Portuguese with DeepL's free API (the "Developer" plan, no card needed; it stops, never bills, when its allowance is used up) when a volunteer saves, in the background. A translation a volunteer corrected by hand is never replaced automatically.
 
 - The key is `DEEPL_API_KEY`: in `.env.local`, and as a secret on the Cloudflare Worker. Without it nothing is translated and the Portuguese pages show the English story.
 - `npm run translate:stories` counts the stories that have no Portuguese yet; add `-- --write` to translate them (DEV database only).

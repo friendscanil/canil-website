@@ -12,26 +12,38 @@ export const canTranslate = () => deeplKey() !== '';
 
 /** English → European Portuguese. Returns null when it can't (no key, DeepL down, limit reached). */
 export async function toPortuguese(text: string): Promise<string | null> {
+  if (!text.trim()) return null;
+  return (await toPortugueseMany([text]))?.[0] ?? null;
+}
+
+/** Several texts in one request, in the same order. Returns null when it can't. */
+export async function toPortugueseMany(texts: string[]): Promise<string[] | null> {
   const key = deeplKey();
-  if (!key || !text.trim()) return null;
-  // Free keys end in ":fx" and use their own address.
-  const host = key.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
-  try {
-    const response = await fetch(`https://${host}/v2/translate`, {
-      method: 'POST',
-      headers: { authorization: `DeepL-Auth-Key ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ text: [text], source_lang: 'EN', target_lang: 'PT-PT', preserve_formatting: true }),
-    });
-    if (!response.ok) {
-      console.error(`DeepL said ${response.status}`); // 456 = monthly limit reached
+  if (!key || texts.length === 0) return null;
+  // Free keys use their own address. Older free keys end in ":fx"; for other keys we try the
+  // paid address first, and DeepL answers 403 there if the key belongs to the free one.
+  const hosts = key.endsWith(':fx') ? ['api-free.deepl.com'] : ['api.deepl.com', 'api-free.deepl.com'];
+  for (const [i, host] of hosts.entries()) {
+    try {
+      const response = await fetch(`https://${host}/v2/translate`, {
+        method: 'POST',
+        headers: { authorization: `DeepL-Auth-Key ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ text: texts, source_lang: 'EN', target_lang: 'PT-PT', preserve_formatting: true }),
+      });
+      if (response.status === 403 && i < hosts.length - 1) continue;
+      if (!response.ok) {
+        console.error(`DeepL said ${response.status}`); // 456 = the free allowance is used up
+        return null;
+      }
+      const body = (await response.json()) as { translations?: { text: string }[] };
+      const result = body.translations?.map((t) => t.text) ?? [];
+      return result.length === texts.length ? result : null;
+    } catch (error) {
+      console.error('DeepL could not be reached', error);
       return null;
     }
-    const body = (await response.json()) as { translations?: { text: string }[] };
-    return body.translations?.[0]?.text ?? null;
-  } catch (error) {
-    console.error('DeepL could not be reached', error);
-    return null;
   }
+  return null;
 }
 
 /**

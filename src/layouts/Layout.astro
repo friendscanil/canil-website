@@ -1,7 +1,8 @@
 ---
 // The frame of every public page: menu (design option A), page content and footer.
 import '../styles/global.css';
-import { type Lang, useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+import { siteTexts } from '../lib/site-texts';
 import { CANIL_ADDRESS, DOG_EMAIL, FACEBOOK, INSTAGRAM, MAP_URL } from '../lib/site';
 
 interface Props {
@@ -13,7 +14,8 @@ interface Props {
 }
 
 const { lang, title, description, image } = Astro.props;
-const t = useTranslations(lang);
+// With the changes volunteers made on the admin Texts page.
+const { t } = await siteTexts(Astro.request, lang);
 const otherLang: Lang = lang === 'en' ? 'pt' : 'en';
 // Same page in the other language: swap the first part of the address.
 const otherPath = Astro.url.pathname.replace(/^\/(en|pt)(?=\/|$)/, `/${otherLang}`) + Astro.url.search;
