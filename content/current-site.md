@@ -1,6 +1,6 @@
 # Current site: content to migrate
 
-Captured on 19 Dec 2026 from friendscanilportimao.com (Canva) and the public Notion pages. This is the **source text** for the new site's pages. Tidy it up and fix typos, but keep the meaning and the facts. When the new site is live and every text below is in `site_texts`, this file can be deleted.
+Captured on 19 Dec 2026 from friendscanilportimao.com (Canva) and the public Notion pages. This is the **source text** for the new site's pages. Keep the wording as close as possible to the original: don't rewrite or tidy it. Only fix a clear typo. When the new site is live and every text below is in `site_texts`, this file can be deleted.
 
 ## Structure of the old site
 
@@ -68,5 +68,5 @@ Bank details (as shown on the old site; **Michiel must double-check them before 
 
 Shown below each dog's story and below the Dogs list, so visitors reach out and join the community even if they haven't found "their" dog. More important than an extra donate block.
 
-- **Mission**: "Every animal deserves the second chance to be someone's beloved family member. We do our best at the Canil de Portimão to ensure our animals go to the right family. Help us out by reaching out: let us know what you are looking for, come to visit and spend time with our dogs, and allow us to help you match make! We have fantastic adoption reviews, and love to stay in touch after an adoption too. Our animals are well-loved, and we do our very best for them."
-- **Volunteer**: "Would you like to volunteer? A great way to get to know our dogs, or simply just get your doggy fix, is with our twice weekly Dog Walking Community: at the canil every Tuesday and Thursday morning at 9am in the summer, and 9:30am in the cooler months. Just turn up, and we will welcome you."
+- **Mission**: "Every animal deserves the second chance to be someone’s beloved family member. We do our best at the Canil de Portimao to ensure our animals go to the right family. Help us out by reaching out - let us know what you are looking for, come to visit and spend time with our dogs, and allow us to help you match make! We have fantastic adoption reviews, and love to stay in touch after an adoption too. Our animals are well-loved, and we do our very best for them."
+- **Volunteer**: "Would you like to volunteer? A great way to get to know our dogs, or simply just get your doggy fix is with our twice weekly Dog Walking Community - at the canil every Tuesday and Thursday morning at 9am in the summer, and 9:30am in the cooler months. Just turn up, and we will welcome you."
