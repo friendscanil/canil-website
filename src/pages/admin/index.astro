@@ -47,6 +47,9 @@ const doneDog = done ? ((await supabase.from('animals').select('name').eq('id', 
 const from = params.get('from') as Status | null;
 const to = params.get('to') as Status | null;
 const errorMessage = params.get('error');
+// Message after adding a dog.
+const added = params.get('added');
+const addedDog = added ? ((await supabase.from('animals').select('id, name, status').eq('id', added).maybeSingle()).data ?? null) : null;
 
 // Where the buttons send you back to: this tab and search, without the message.
 const back = `/admin?tab=${tab}${search ? `&q=${encodeURIComponent(search)}` : ''}${shown > PAGE ? `&n=${shown}` : ''}`;
@@ -70,6 +73,12 @@ const quick = (s: Status): Status[] =>
         <input type="hidden" name="back" value={back} />
         <button class="rounded-full bg-white px-4 py-1.5 font-semibold text-black">Undo</button>
       </form>
+    </div>
+  )}
+  {addedDog && (
+    <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-near-black p-3 pl-4 text-white" role="status">
+      <p><b>{addedDog.name}</b> {addedDog.status === 'draft' ? 'is saved as a draft' : 'is on the site'} 🐾</p>
+      <a href={`/admin/dogs/${addedDog.id}`} class="shrink-0 rounded-full bg-white px-4 py-1.5 font-semibold text-black">Add details</a>
     </div>
   )}
   {errorMessage && <p class="mb-4 rounded-2xl bg-red p-3 font-semibold text-white" role="alert">{errorMessage}</p>}
