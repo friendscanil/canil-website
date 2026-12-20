@@ -2,8 +2,10 @@
 // Add a dog in about a minute at the kennel: name, photos, boy or girl. Save as draft or publish.
 // The other details can be filled in later on the dog's own admin page.
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import DogFields from '../../../components/admin/DogFields.astro';
 
 export const prerender = false;
+const today = new Date().toISOString().slice(0, 10);
 ---
 
 <AdminLayout title="Add a dog">
@@ -11,18 +13,7 @@ export const prerender = false;
   <h1 class="mt-1 font-heading text-4xl uppercase">Add a dog</h1>
 
   <form id="add" class="mt-5 grid gap-5" novalidate>
-    <label class="grid gap-1.5">
-      <span class="font-semibold">Name</span>
-      <input
-        name="name"
-        required
-        maxlength="60"
-        autocomplete="off"
-        autocapitalize="words"
-        enterkeyhint="next"
-        class="rounded-2xl border border-black/20 bg-white px-4 py-3 text-lg"
-      />
-    </label>
+    <DogFields part="basics" />
 
     <div class="grid gap-1.5">
       <span class="font-semibold">Photos</span>
@@ -34,17 +25,15 @@ export const prerender = false;
       <p class="text-sm text-black/60">The first photo is the cover. You can add more, and change the order, later.</p>
     </div>
 
-    <fieldset class="grid gap-1.5">
-      <legend class="mb-1.5 font-semibold">Boy or girl</legend>
-      <div class="grid grid-cols-3 gap-2">
-        {[['female', 'Girl'], ['male', 'Boy'], ['unknown', 'Not sure']].map(([value, label]) => (
-          <label class="cursor-pointer">
-            <input type="radio" name="sex" value={value} checked={value === 'unknown'} class="peer sr-only" />
-            <span class="block rounded-full border border-black/20 bg-white py-2.5 text-center font-semibold peer-checked:border-near-black peer-checked:bg-near-black peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-red">{label}</span>
-          </label>
-        ))}
+    <details class="group rounded-2xl bg-cream">
+      <summary class="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <span>More details <span class="font-normal text-black/60">(optional, or add them later)</span></span>
+        <span class="transition group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div class="px-4 pb-4">
+        <DogFields part="details" values={{ date_in: today }} />
       </div>
-    </fieldset>
+    </details>
 
     <p id="message" class="hidden rounded-2xl p-3 font-semibold" role="status"></p>
 
@@ -149,7 +138,7 @@ export const prerender = false;
       const created = await fetch('/admin/api/animals', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, sex: data.get('sex') }),
+        body: JSON.stringify(Object.fromEntries([...data].filter(([, value]) => typeof value === 'string'))),
       });
       if (!created.ok) throw new Error(await errorText(created));
       const dog: { id: string } = await created.json();

@@ -81,6 +81,9 @@ const quick = (s: Status): Status[] =>
       <a href={`/admin/dogs/${addedDog.id}`} class="shrink-0 rounded-full bg-white px-4 py-1.5 font-semibold text-black">Add details</a>
     </div>
   )}
+  {params.get('deleted') && (
+    <p class="mb-4 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">{params.get('deleted')} was deleted.</p>
+  )}
   {errorMessage && <p class="mb-4 rounded-2xl bg-red p-3 font-semibold text-white" role="alert">{errorMessage}</p>}
 
   <div class="flex items-end justify-between gap-3">

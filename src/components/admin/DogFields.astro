@@ -1,0 +1,141 @@
+---
+// The fields of a dog, shared by "Add a dog" and a dog's edit page.
+// part="basics": name and boy/girl. part="details": everything else (all optional).
+import { AGE_GROUPS, AGE_LABEL, SIZES } from '../../lib/admin';
+
+interface Values {
+  name?: string;
+  sex?: string;
+  size?: string | null;
+  age_group?: string | null;
+  birth_date?: string | null;
+  weight_kg?: number | null;
+  good_with_dogs?: string;
+  good_with_cats?: string;
+  good_with_kids?: string;
+  neutered?: boolean | null;
+  vaccinated?: boolean | null;
+  microchipped?: boolean | null;
+  special_needs?: string | null;
+  about_en?: string | null;
+  date_in?: string | null;
+  featured?: boolean;
+  canil_ref?: string | null;
+  kennel_location?: string | null;
+}
+
+interface Props {
+  part: 'basics' | 'details';
+  values?: Values;
+}
+
+const { part, values: v = {} } = Astro.props;
+const fromBool = (b: boolean | null | undefined) => (b === true ? 'yes' : b === false ? 'no' : '');
+const today = new Date().toISOString().slice(0, 10);
+
+const input = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text-lg';
+const pill =
+  'block rounded-full border border-black/20 bg-white px-2 py-2 text-center text-sm font-semibold whitespace-nowrap peer-checked:border-near-black peer-checked:bg-near-black peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-red';
+
+/** A row of pill buttons; "Not sure" (empty) is always the last option. */
+const choice = (name: string, options: [string, string][], current: string | null | undefined) => ({
+  name,
+  options: [...options, ['', 'Not sure']] as [string, string][],
+  current: current ?? '',
+});
+const yesNo: [string, string][] = [['yes', 'Yes'], ['no', 'No']];
+const unknownToEmpty = (s: string | undefined) => (s && s !== 'unknown' ? s : '');
+
+const groups = [
+  { label: 'Size', ...choice('size', SIZES.map((s) => [s, s[0].toUpperCase() + s.slice(1)]), v.size) },
+  { label: 'Age (roughly), if the date of birth is unknown', ...choice('age_group', AGE_GROUPS.map((a) => [a, AGE_LABEL[a]]), v.age_group) },
+  { label: 'Good with dogs', ...choice('good_with_dogs', yesNo, unknownToEmpty(v.good_with_dogs)) },
+  { label: 'Good with cats', ...choice('good_with_cats', yesNo, unknownToEmpty(v.good_with_cats)) },
+  { label: 'Good with children', ...choice('good_with_kids', yesNo, unknownToEmpty(v.good_with_kids)) },
+  { label: 'Neutered', ...choice('neutered', yesNo, fromBool(v.neutered)) },
+  { label: 'Vaccinated', ...choice('vaccinated', yesNo, fromBool(v.vaccinated)) },
+  { label: 'Microchipped', ...choice('microchipped', yesNo, fromBool(v.microchipped)) },
+];
+---
+
+{
+  part === 'basics' ? (
+    <>
+      <label class="grid gap-1.5">
+        <span class="font-semibold">Name</span>
+        <input name="name" required maxlength="60" autocomplete="off" autocapitalize="words" value={v.name} class={input} />
+      </label>
+      <fieldset>
+        <legend class="mb-1.5 font-semibold">Boy or girl</legend>
+        <div class="grid grid-cols-3 gap-2">
+          {[['female', 'Girl'], ['male', 'Boy'], ['unknown', 'Not sure']].map(([value, label]) => (
+            <label class="cursor-pointer">
+              <input type="radio" name="sex" value={value} checked={(v.sex ?? 'unknown') === value} class="peer sr-only" />
+              <span class={pill}>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  ) : (
+    <div class="grid gap-5">
+      <label class="grid gap-1.5">
+        <span class="font-semibold">Story</span>
+        <textarea name="about_en" rows="7" maxlength="5000" class={`${input} text-base leading-relaxed`} placeholder="What is this dog like? What kind of home would suit them?">{v.about_en}</textarea>
+        <span class="text-sm text-black/60">In English. The Portuguese version is made automatically (coming soon).</span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="grid gap-1.5">
+          <span class="font-semibold">Date of birth</span>
+          <input type="date" name="birth_date" max={today} value={v.birth_date ?? ''} class={input} />
+        </label>
+        <label class="grid gap-1.5">
+          <span class="font-semibold">Weight (kg)</span>
+          <input name="weight_kg" inputmode="decimal" value={v.weight_kg ?? ''} placeholder="e.g. 12.5" class={input} />
+        </label>
+      </div>
+
+      {groups.map((g) => (
+        <fieldset>
+          <legend class="mb-1.5 font-semibold">{g.label}</legend>
+          <div class="flex flex-wrap gap-2">
+            {g.options.map(([value, label]) => (
+              <label class="min-w-[4rem] flex-1 cursor-pointer sm:flex-none">
+                <input type="radio" name={g.name} value={value} checked={g.current === value} class="peer sr-only" />
+                <span class={pill}>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <label class="grid gap-1.5">
+        <span class="font-semibold">Special needs</span>
+        <input name="special_needs" maxlength="300" value={v.special_needs ?? ''} placeholder="e.g. needs daily medication" class={input} />
+      </label>
+
+      <label class="grid gap-1.5">
+        <span class="font-semibold">At the canil since</span>
+        <input type="date" name="date_in" max={today} value={v.date_in ?? ''} class={input} />
+      </label>
+
+      <label class="flex cursor-pointer items-start gap-3 rounded-2xl bg-white p-4">
+        <input type="checkbox" name="featured" checked={v.featured} class="mt-1 h-5 w-5 accent-red" />
+        <span><span class="font-semibold">Dog of the moment</span><br /><span class="text-sm text-black/60">Show this dog on the home page (urgent, or waiting the longest).</span></span>
+      </label>
+
+      <div class="grid gap-3 rounded-2xl border-2 border-dashed border-black/25 p-4">
+        <p class="font-semibold">🔒 Only for volunteers <span class="font-normal text-black/60">(never shown on the site)</span></p>
+        <label class="grid gap-1.5">
+          <span class="text-sm font-semibold">Canil number</span>
+          <input name="canil_ref" maxlength="50" value={v.canil_ref ?? ''} autocomplete="off" class={input} />
+        </label>
+        <label class="grid gap-1.5">
+          <span class="text-sm font-semibold">Where is the dog? (kennel, foster…)</span>
+          <input name="kennel_location" maxlength="100" value={v.kennel_location ?? ''} autocomplete="off" class={input} />
+        </label>
+      </div>
+    </div>
+  )
+}
