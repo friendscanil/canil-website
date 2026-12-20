@@ -18,7 +18,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | # | Question | Answer | Date |
 |---|---|---|---|
 | 1 | Is the IBAN on the old site correct? | Yes. Show it as: PT50 0010 0000 4780 9000 0010 8, BIC BBPIPTPL, BPI Lagoa, Associação dos Amigos do Canil de Portimão. | 2026-12-19 |
-| 2, 7 | Email for cat enquiries | info@friendscanilportimao.com (not Mandy's own address). | 2026-12-20 |
+| 2, 7 | Email address | info@friendscanilportimao.com for everything (dogs, cats, donations, volunteering). Not Mandy's address or the old Gmail address. | 2026-12-20 |
 | 5 | When does Notion stop? | When the new site is finished: final import, then go-live. | 2026-12-19 |
 | 4 | Menu and page structure | Go with the proposal below for now. It can still change later. | 2026-12-19 |
 | 8 | Online donations wanted? | Yes: a Donate button that opens an online payment link (Stripe or similar), next to the bank details. No payment code on our own site: an external hosted link only. | 2026-12-19 |
