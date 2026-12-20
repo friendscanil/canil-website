@@ -262,6 +262,8 @@ async function main() {
   const dbUrl = need('SUPABASE_DB_URL');
   if (!dbUrl.includes(DEV_PROJECT_REF)) throw new Error('SUPABASE_DB_URL is not the DEV project. Stopping.');
   const sql = postgres(dbUrl, { max: 1, onnotice: () => {} });
+  // Tell the database this is the import, so it doesn't give adopted animals without a date today's date.
+  await sql`select set_config('canil.importing', 'on', false)`;
   const r2 = new AwsClient({
     accessKeyId: need('R2_ACCESS_KEY_ID'),
     secretAccessKey: need('R2_SECRET_ACCESS_KEY'),
