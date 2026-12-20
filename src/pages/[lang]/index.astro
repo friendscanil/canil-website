@@ -89,8 +89,8 @@ const tiles = [
       {star.photo && <img src={star.photo} alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover" />}
       <div class:list={[!star.photo && 'md:col-span-2']}>
         <h2 class="font-heading text-3xl uppercase sm:text-4xl">{h.spotlightTitle}</h2>
-        <p class="mt-3 text-black/70">{h.spotlightIntro}</p>
-        <p class="mt-4 text-lg leading-relaxed whitespace-pre-line">{star.text}</p>
+        <p class="mt-3 text-lg leading-relaxed">{h.spotlightIntro}</p>
+        <p class="mt-3 text-lg leading-relaxed whitespace-pre-line">{star.text}</p>
       </div>
     </section>
   )}
