@@ -69,3 +69,27 @@ export function inBackground(locals: App.Locals, work: Promise<unknown>) {
   if (context) context.waitUntil(work);
   else work.catch(() => {});
 }
+
+/** Below this many characters left, the admin shows a warning (and the daily check posts a note on GitHub). */
+export const LOW_CREDITS = 100_000;
+
+/** How many DeepL characters are used and left. Null when unknown (no key, DeepL down). */
+export async function translationCredits(): Promise<{ used: number; limit: number; left: number } | null> {
+  const key = deeplKey();
+  if (!key) return null;
+  const hosts = key.endsWith(':fx') ? ['api-free.deepl.com'] : ['api.deepl.com', 'api-free.deepl.com'];
+  for (const [i, host] of hosts.entries()) {
+    try {
+      const response = await fetch(`https://${host}/v2/usage`, { headers: { authorization: `DeepL-Auth-Key ${key}` } });
+      if (response.status === 403 && i < hosts.length - 1) continue;
+      if (!response.ok) return null;
+      const body = (await response.json()) as { character_count?: number; character_limit?: number };
+      const used = body.character_count ?? 0;
+      const limit = body.character_limit ?? 0;
+      return { used, limit, left: Math.max(0, limit - used) };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}

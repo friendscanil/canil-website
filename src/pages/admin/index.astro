@@ -1,6 +1,7 @@
 ---
 // The admin home: all dogs, in tabs, with one-tap status changes.
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import CreditsNote from '../../components/admin/CreditsNote.astro';
 import { createSupabase } from '../../lib/supabase';
 import { photoUrl } from '../../lib/photos';
 import { STATUS_LABEL, STATUS_STYLE, TABS, type Status, type Tab } from '../../lib/admin';
@@ -64,6 +65,7 @@ const quick = (s: Status): Status[] =>
 ---
 
 <AdminLayout title="Dogs">
+  <CreditsNote />
   {doneDog && from && to && (
     <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-near-black p-3 pl-4 text-white" role="status">
       <p><b>{doneDog}</b> is now <b>{STATUS_LABEL[to]}</b></p>
