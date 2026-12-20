@@ -1,11 +1,12 @@
 ---
 // Home: the old site's home page, top to bottom, in the new design.
-// The "Volunteer spotlight" comes back once volunteers can edit it in the admin.
+// The "Volunteer spotlight" is edited by volunteers on the admin Texts page (hidden when empty).
 import Layout from '../../layouts/Layout.astro';
 import AnimalCard from '../../components/AnimalCard.astro';
 import { isLang, useTranslations } from '../../i18n/ui';
 import { pageTexts } from '../../content/pages';
 import { dogsOfTheMoment } from '../../lib/animals';
+import { spotlight } from '../../lib/site-texts';
 import { FACEBOOK, INSTAGRAM } from '../../lib/site';
 
 export const prerender = false;
@@ -15,7 +16,7 @@ if (!isLang(lang)) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
 const p = pageTexts(lang);
 const h = p.home;
-const dogs = await dogsOfTheMoment(4);
+const [dogs, star] = await Promise.all([dogsOfTheMoment(4), spotlight(lang)]);
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
 
 const tiles = [
@@ -81,6 +82,18 @@ const tiles = [
     </div>
     <img src="/photos/cat-tortie-on-blanket.webp" alt="" width="800" height="514" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover" />
   </section>
+
+  <!-- Volunteer spotlight (edited on the admin Texts page) -->
+  {star && (
+    <section class="mt-4 grid items-center gap-6 rounded-3xl bg-cream p-6 md:grid-cols-[2fr_3fr]">
+      {star.photo && <img src={star.photo} alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover" />}
+      <div class:list={[!star.photo && 'md:col-span-2']}>
+        <h2 class="font-heading text-3xl uppercase sm:text-4xl">{h.spotlightTitle}</h2>
+        <p class="mt-3 text-black/70">{h.spotlightIntro}</p>
+        <p class="mt-4 text-lg leading-relaxed whitespace-pre-line">{star.text}</p>
+      </div>
+    </section>
+  )}
 
   <!-- Connect / Volunteer -->
   <section class="mt-4 grid gap-4 md:grid-cols-2">

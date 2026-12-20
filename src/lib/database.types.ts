@@ -75,14 +75,14 @@ isOneToOne: false
                   ]
                 },"site_texts": {
                   Row: {
-                    "key": string,"text_en": string,"text_pt": string,"text_pt_reviewed": boolean,"updated_at": string,"updated_by": string | null
+                    "key": string,"photo_path": string | null,"text_en": string,"text_pt": string,"text_pt_reviewed": boolean,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "key": string,"text_en"?: string,"text_pt"?: string,"text_pt_reviewed"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                    "key": string,"photo_path"?: string | null,"text_en"?: string,"text_pt"?: string,"text_pt_reviewed"?: boolean,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "key"?: string,"text_en"?: string,"text_pt"?: string,"text_pt_reviewed"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                    "key"?: string,"photo_path"?: string | null,"text_en"?: string,"text_pt"?: string,"text_pt_reviewed"?: boolean,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     

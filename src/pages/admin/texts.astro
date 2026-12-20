@@ -1,0 +1,166 @@
+---
+// Admin "Texts": texts on the site that volunteers change themselves.
+// For now: the volunteer spotlight on the home page (text + one photo).
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createSupabase } from '../../lib/supabase';
+import { photoUrl } from '../../lib/photos';
+import { canTranslate } from '../../lib/translate';
+import { MAX_TEXT } from '../../lib/site-texts';
+
+export const prerender = false;
+
+const supabase = createSupabase(Astro.request, Astro.cookies);
+const { data: row } = await supabase
+  .from('site_texts')
+  .select('text_en, text_pt, text_pt_reviewed, photo_path, updated_at')
+  .eq('key', 'spotlight')
+  .maybeSingle();
+const s = row ?? { text_en: '', text_pt: '', text_pt_reviewed: false, photo_path: null, updated_at: null };
+const photo = s.photo_path ? photoUrl(s.photo_path) : null;
+const translationOn = canTranslate();
+
+const saved = Astro.url.searchParams.get('saved');
+const savedNote =
+  saved === 'translating' ? 'The Portuguese translation follows in a few seconds.' :
+  saved === 'pt-kept' ? 'The Portuguese was corrected by a volunteer earlier, so it was not changed. Please update it too.' :
+  saved === 'hidden' ? 'The spotlight is now hidden on the home page.' : '';
+const input = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text-base leading-relaxed';
+---
+
+<AdminLayout title="Texts">
+  <a href="/admin" class="font-semibold underline underline-offset-4">← All dogs</a>
+  <h1 class="mt-4 font-heading text-3xl uppercase">Texts</h1>
+  <p class="mt-1 text-black/70">Texts on the site that you can change yourself.</p>
+
+  {saved && (
+    <p class="mt-4 rounded-2xl bg-near-black p-3 font-semibold text-white" role="status">
+      ✓ Saved. {savedNote} The home page shows it within a few minutes.
+    </p>
+  )}
+
+  <section id="spotlight" class="mt-6 rounded-3xl bg-cream p-5">
+    <h2 class="font-heading text-2xl uppercase">Volunteer spotlight</h2>
+    <p class="mt-1 text-sm text-black/70">
+      On the home page, under the cat team. Write who you celebrate this month and why. Leave the text empty to hide the spotlight.
+    </p>
+
+    <!-- Photo -->
+    <div class="mt-5">
+      <span class="font-semibold">Photo</span>
+      {photo ? (
+        <div class="mt-2">
+          <img src={photo} alt="" class="aspect-[4/3] w-full max-w-sm rounded-2xl object-cover" />
+          <div class="mt-2 flex flex-wrap gap-2">
+            <label class="cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-black/20">
+              📷 Change photo
+              <input type="file" accept="image/*" class="sr-only" data-photo-picker />
+            </label>
+            <button type="button" data-remove-photo class="rounded-full px-4 py-2 text-sm font-semibold text-red ring-1 ring-red/40">Remove photo</button>
+          </div>
+        </div>
+      ) : (
+        <label class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-black/30 bg-white px-4 py-4 font-semibold">
+          <span aria-hidden="true">📷</span> Take or choose a photo
+          <input type="file" accept="image/*" class="sr-only" data-photo-picker />
+        </label>
+      )}
+      <p id="photo-message" class="mt-2 hidden rounded-2xl p-3 font-semibold" role="status"></p>
+    </div>
+
+    <!-- Text -->
+    <form id="spotlight-form" class="mt-5 grid gap-5" novalidate>
+      <label class="grid gap-1.5">
+        <span class="font-semibold">Text</span>
+        <textarea name="text_en" rows="7" maxlength={MAX_TEXT} class={input} placeholder="This month we celebrate …">{s.text_en}</textarea>
+        <span class="text-sm text-black/60">In English. The Portuguese version is made automatically.</span>
+      </label>
+
+      <div class="grid gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="text_pt" class="font-semibold">Text in Portuguese</label>
+          {s.text_pt && (
+            <span class:list={['rounded-full px-2.5 py-0.5 text-xs font-semibold', s.text_pt_reviewed ? 'bg-near-black text-white' : 'bg-white ring-1 ring-black/20']}>
+              {s.text_pt_reviewed ? '✓ Checked by a volunteer' : 'Translated automatically'}
+            </span>
+          )}
+        </div>
+        <textarea id="text_pt" name="text_pt" rows="7" maxlength={MAX_TEXT + 500} class={input}>{s.text_pt}</textarea>
+        <input type="hidden" name="text_pt_loaded" value={s.text_pt} />
+        <span class="text-sm text-black/60">
+          {s.text_pt
+            ? 'You can correct the translation here. Once corrected, it is never replaced automatically.'
+            : translationOn
+              ? 'The translation appears here a few seconds after saving the English text. Reload the page to see it.'
+              : 'Automatic translation is not switched on yet, so the Portuguese page shows the English text. You can also write the Portuguese yourself.'}
+        </span>
+      </div>
+
+      <p id="text-message" class="hidden rounded-2xl p-3 font-semibold" role="alert"></p>
+      <button class="rounded-full bg-red px-5 py-3.5 text-lg font-semibold text-white disabled:opacity-50">Save spotlight</button>
+    </form>
+  </section>
+</AdminLayout>
+
+<script>
+  import { shrinkPhoto } from '../../lib/shrink-photo';
+
+  async function errorText(response: Response) {
+    const body = await response.json().catch(() => null);
+    return body?.error ?? `Something went wrong (${response.status}). Please try again.`;
+  }
+  const say = (el: HTMLElement, text: string, error = false) => {
+    el.textContent = text;
+    el.className = `mt-2 rounded-2xl p-3 font-semibold text-white ${error ? 'bg-red' : 'bg-near-black'}`;
+  };
+  const reload = (query = '') => {
+    history.replaceState(null, '', location.pathname + query + '#spotlight');
+    location.reload();
+  };
+
+  // ---- Photo ----
+  const photoMessage = document.getElementById('photo-message')!;
+  document.querySelector<HTMLInputElement>('[data-photo-picker]')?.addEventListener('change', async (event) => {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      say(photoMessage, 'Uploading photo…');
+      const small = await shrinkPhoto(file);
+      const form = new FormData();
+      form.set('photo', small, small.type === 'image/webp' ? 'photo.webp' : 'photo.jpg');
+      const response = await fetch('/admin/api/texts/spotlight/photo', { method: 'POST', body: form });
+      if (!response.ok) return say(photoMessage, await errorText(response), true);
+      reload();
+    } catch {
+      say(photoMessage, 'This photo could not be used. Please try another one.', true);
+    }
+  });
+  document.querySelector<HTMLButtonElement>('[data-remove-photo]')?.addEventListener('click', async (event) => {
+    if (!confirm('Remove this photo?')) return;
+    (event.target as HTMLButtonElement).disabled = true;
+    const response = await fetch('/admin/api/texts/spotlight/photo', { method: 'DELETE' });
+    if (!response.ok) return say(photoMessage, await errorText(response), true);
+    reload();
+  });
+
+  // ---- Text ----
+  const form = document.getElementById('spotlight-form') as HTMLFormElement;
+  const textMessage = document.getElementById('text-message')!;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button')!;
+    button.disabled = true;
+    const body = Object.fromEntries(new FormData(form));
+    const response = await fetch('/admin/api/texts/spotlight', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      button.disabled = false;
+      return say(textMessage, await errorText(response), true);
+    }
+    const result = await response.json();
+    const saved = !String(body.text_en).trim() ? 'hidden' : result.translating ? 'translating' : result.ptKeptByHand ? 'pt-kept' : '1';
+    reload(`?saved=${saved}`);
+  });
+</script>
