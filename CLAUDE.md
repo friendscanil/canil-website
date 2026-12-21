@@ -52,12 +52,11 @@ This is a **complete replacement** of friendscanilportimao.com, not just an anim
 
 **Look and feel: keep it.** The new site keeps roughly the same look and feel as the Canva site: the line-drawing dog and cat logo and illustrations, the rounded bubbly display font for headings, warm beige/cream backgrounds, bright red accents, black text and photo cards with rounded corners. It is a refresh, not a new brand.
 
-**Design direction (decided 2026-12-20, see `/design/direction`):**
+**Design direction (decided 2026-12-20):**
 - **Menu: option A**, light: a beige bar (slightly see-through) with the logo in black, menu links in the accent font, the red **Donate** pill on the right. On a phone: logo, Donate and a round menu button that opens two big near-black **DOGS** and **CATS** tiles and then the other links. It stays at the top while scrolling.
 - **Animal card: option C**, a cream card with rounded corners, a square rounded photo, the name in the heading font (capitals), small white pills with the facts (Boy/Girl, age, weight; empty ones left out), and a red "Meet <name> →" link. Two per row on a phone, four on a wide screen.
-- Home page: a full-width photo with rounded corners, darkened at the bottom, with the white logo, a short line and white pill buttons.
+- Home page: a near-black block with rounded corners holding the hero photo, the white logo and white pill buttons (on a phone the photo on top, fading into the logo and buttons; on a wide screen side by side, so no faces are cut off).
 - Buttons are rounded pills: red for Donate, near-black for main actions, a black outline for secondary ones. Sections sit on cream blocks with large rounded corners on the beige page. The footer is near-black with the white logo.
-- `/design/direction` stays as a reference until the real menu and card are built in step 5, then it is deleted.
 
 **What must get better:**
 1. **Navigation.** The old site only had Adopt · Donate · Contact, and visitors had to dig. The new menu:
@@ -220,5 +219,5 @@ The animals currently live in a public Notion database. **Notion will not be use
 7. Portuguese: translations of the interface + auto-translation of `about`
 8. Adopted page, donate page and all other pages from the content inventory
 9. Design polish *(only after everything above works with real data)*
-10. Go-live: final Notion import, switch the domain, archive and unpublish Notion
+10. Go-live (planned early January 2027): final Notion import, **copy the volunteers' text changes (`site_texts`, incl. the spotlight and its photo) from DEV to production** (promised to the testers) and the `admins` list, switch the domain, archive and unpublish Notion
 11. Later: online donations and per-animal sponsorship (Stripe), once the association's paperwork is in order
