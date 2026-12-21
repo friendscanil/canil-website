@@ -4,7 +4,7 @@ import Layout from '../../../layouts/Layout.astro';
 import CommunityBlocks from '../../../components/CommunityBlocks.astro';
 import { isLang } from '../../../i18n/ui';
 import { siteTexts } from '../../../lib/site-texts';
-import { adoptedDogs } from '../../../lib/animals';
+import { adoptedDogCount, adoptedDogs } from '../../../lib/animals';
 
 export const prerender = false;
 
@@ -15,7 +15,7 @@ const p = texts.adopted;
 
 const STEP = 48;
 const n = Math.min(Math.max(Number(Astro.url.searchParams.get('n')) || STEP, STEP), 1000);
-const { dogs, total } = await adoptedDogs(n);
+const [{ dogs, total }, adoptedCount] = await Promise.all([adoptedDogs(n), adoptedDogCount()]);
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
 
 const monthYear = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { month: 'long', year: 'numeric' });
@@ -27,7 +27,7 @@ const homeSince = (date: string | null) => (date ? p.home.replace('{date}', mont
 <Layout lang={lang} title={p.title} description={p.intro} image={dogs[0]?.photos[0]}>
   <h1 class="pt-6 font-heading text-4xl uppercase sm:text-5xl">{p.title} 🎉</h1>
   <p class="mt-4 max-w-2xl text-lg leading-relaxed">{p.intro}</p>
-  <p class="mt-2 font-semibold">{p.count.replace('{n}', String(total))}</p>
+  <p class="mt-2 font-semibold">{p.count.replace('{n}', String(adoptedCount))}</p>
 
   <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
     {dogs.map((d, i) => (

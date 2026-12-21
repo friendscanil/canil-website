@@ -117,6 +117,7 @@ const chips = visibleGroups.flatMap((g) =>
       </ul>
     ) : (
       <div class="mt-4 rounded-3xl bg-cream p-8 text-center">
+        <span class="brand-mask mx-auto mb-4 block h-28 w-32" style="--src:url(/brand/illustration-cat-on-back.svg)" aria-hidden="true"></span>
         <p class="text-lg">{t('dogs.none')}</p>
         <a href={`/${lang}/dogs/`} class="mt-4 inline-block rounded-full bg-near-black px-5 py-2.5 font-semibold text-white">{t('dogs.clear')}</a>
       </div>

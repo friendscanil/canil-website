@@ -54,7 +54,7 @@ const isCurrent = (href: string) => here.startsWith(href);
   <body class="flex min-h-screen flex-col bg-beige font-sans text-black antialiased">
     <header class="sticky top-0 z-20 border-b border-black/10 bg-beige/95 backdrop-blur">
       <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
-        <a href={`/${lang}/`} class="brand-mask block h-14 w-20 shrink-0" style="--src:url(/brand/logo-white.svg)" aria-label={t('nav.home')}></a>
+        <a href={`/${lang}/`} class="brand-mask block h-14 w-24 shrink-0 sm:h-16 sm:w-32" style="--src:url(/brand/logo-white.svg)" aria-label={t('nav.home')}></a>
         <nav class="hidden flex-1 justify-center gap-6 font-accent text-lg lg:flex">
           {links.map((l) => (
             <a href={l.href} class:list={['hover:text-red', isCurrent(l.href) && 'text-red']} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
