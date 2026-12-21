@@ -11,7 +11,6 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 12 | Buy web licences for **Black Mango** (Creativemedialab, e.g. MyFonts or Design Cuts) and **Agrandir** (Pangram Pangram). Paid once, roughly €50–60 together; check that each licence covers a website and its page views. Put the `.woff2` files and licences in `public/fonts/`; until then the free stand-ins Fraunces and DM Sans are used. | Michiel | Before go-live |
 | 11 | Super Plants licence for web use. **We assume it's licensed and already use it** (decided 2026-12-19; it's on the old site too), but it must be confirmed before go-live. What we found is in `public/fonts/super-plants-LICENSE.md`: the designer's FontSpace page says "Free for personal use & commercial use", but nothing explicit about websites, and the designer's own site is gone. Get written confirmation from the designer (FontSpace Contact link) or buy a licence, and put it in that file. | Michiel | **Before go-live** |
 | 14 | Find a volunteer who keeps the **cats** up to date in the admin. Until then the Cats page is a plain content page (dogs only in the database pages). | Holly | Whenever someone is found |
-| 10 | Logo and illustrations as SVG: check the traced SVGs on `/design/logos`, and export proper SVGs from Canva if they're not good enough. | Holly | Design direction (step 4) |
 
 ## Decided
 
@@ -25,6 +24,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 | 9a | Fonts | Keep **Super Plants** for headings (the logo font, part of the brand). Self-hosted now, assuming it's licensed; Michiel confirms the licence before go-live (#11). Replace Black Mango (menu) and Agrandir (body) with free Google Fonts that fit next to it; the pairing is chosen in #9. | 2026-12-19 |
 | 9 | Font pairing for menu and body | Use the original Canva fonts (Black Mango, Agrandir) once licensed (#12). Until then, free stand-ins: Fraunces (menu/accents) and DM Sans (body). | 2026-12-19 |
 | 13 | The kennel's address and map link | R. do Bairro Coca Maravilhas, 8500-480 Portimão, Portugal, with a Google Maps link. In the footer, on Contact and on Cats. | 2026-12-20 |
+| 10 | Logo and drawings as SVG | Made from Holly's Canva export of the logo ("FCP WEBSITE LOGO FINAL", PDF): sharp vector logo, cat on its back and sitting dog in `public/brand/`. The red heart is only a picture (not used on the site yet). | 2026-12-21 |
 | 15 | Design direction | Menu **A** (light beige bar). Animal card **C** (cream card, rounded photo, fact pills). Cats: a content page with text and photos, no database cards, until someone keeps the cat data up to date (#14). Details in CLAUDE.md. | 2026-12-20 |
 
 ## Menu and pages (decision #4, can still change)
