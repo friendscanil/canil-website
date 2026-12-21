@@ -1,0 +1,33 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { isLang } from '../../../i18n/ui';
+import { siteTexts } from '../../../lib/site-texts';
+import { DOG_EMAIL } from '../../../lib/site';
+
+export const prerender = false;
+
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const { p: texts } = await siteTexts(Astro.request, lang);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+const p = texts.privacy;
+---
+
+<Layout lang={lang} title={p.title} description={p.intro}>
+  <h1 class="pt-6 font-heading text-4xl uppercase sm:text-5xl">{p.title}</h1>
+  <p class="mt-4 max-w-2xl text-lg leading-relaxed">{p.intro}</p>
+
+  <div class="mt-8 grid max-w-3xl gap-4">
+    {p.sections.map((s, i) => (
+      <section class="rounded-3xl bg-cream p-6">
+        <h2 class="font-heading text-2xl uppercase sm:text-3xl">{s.title}</h2>
+        <p class="mt-3 text-lg leading-relaxed">{s.text}</p>
+        {i === p.sections.length - 1 && (
+          <a href={`mailto:${DOG_EMAIL}`} class="mt-3 block text-lg font-semibold break-all underline underline-offset-4">{DOG_EMAIL}</a>
+        )}
+      </section>
+    ))}
+  </div>
+
+  <p class="mt-6 text-sm text-black/60">{p.updated}</p>
+</Layout>

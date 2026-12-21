@@ -130,6 +130,20 @@ export const TEXT_GROUPS: TextGroup[] = [
       { key: 'walk_text', label: 'Would you like to volunteer?: text', targets: ['ui:walk.text'] },
     ],
   },
+  {
+    slug: 'privacy',
+    title: 'Privacy',
+    path: 'privacy/',
+    texts: [
+      { key: 'privacy_title', label: 'Page heading', short: true, targets: ['page:privacy.title'] },
+      { key: 'privacy_intro', label: 'Intro', targets: ['page:privacy.intro'] },
+      ...[1, 2, 3, 4, 5].flatMap((n) => [
+        { key: `privacy_${n}_title`, label: `Part ${n}: heading`, short: true, targets: [`page:privacy.sections.${n - 1}.title`] as Target[] },
+        { key: `privacy_${n}_text`, label: `Part ${n}: text`, targets: [`page:privacy.sections.${n - 1}.text`] as Target[] },
+      ]),
+      { key: 'privacy_updated', label: 'Last updated', short: true, note: 'Change the date when you change this page.', targets: ['page:privacy.updated'] },
+    ],
+  },
 ];
 
 export const ALL_TEXTS = TEXT_GROUPS.flatMap((g) => g.texts);
