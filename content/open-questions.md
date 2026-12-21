@@ -6,7 +6,7 @@ Decisions that Michiel and Holly still have to make. Claude Code: when a task de
 
 | # | Question | Who | Needed by |
 |---|---|---|---|
-| 6 | Online donations: which provider (Stripe Payment Link preferred) and the link itself. Michiel sets up the account. Until then the Donate button shows a placeholder and the bank details work as they do now. | Michiel | Donate page (step 8) |
+| 6 | Online donations (Stripe Payment Link or similar): **a separate project**, done later by other people once the paperwork is in order. The site does not wait for it: the Donate page shows the bank details. When the link exists, add a red "Donate online" button on the Donate page. | Separate project | Later (roadmap step 11) |
 | 3 | Check who has access to the Canva design (Holly has access, confirm who else). | Holly | Before go-live |
 | 12 | Buy web licences for **Black Mango** (Creativemedialab, e.g. MyFonts or Design Cuts) and **Agrandir** (Pangram Pangram). Paid once, roughly €50–60 together; check that each licence covers a website and its page views. Put the `.woff2` files and licences in `public/fonts/`; until then the free stand-ins Fraunces and DM Sans are used. | Michiel | Before go-live |
 | 11 | Super Plants licence for web use. **We assume it's licensed and already use it** (decided 2026-12-19; it's on the old site too), but it must be confirmed before go-live. What we found is in `public/fonts/super-plants-LICENSE.md`: the designer's FontSpace page says "Free for personal use & commercial use", but nothing explicit about websites, and the designer's own site is gone. Get written confirmation from the designer (FontSpace Contact link) or buy a licence, and put it in that file. | Michiel | **Before go-live** |
