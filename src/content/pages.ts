@@ -112,6 +112,19 @@ const en = {
     more: 'Show more',
     count: '{n} dogs found a home',
   },
+  privacy: {
+    // New text: the old site had no privacy page.
+    title: 'Privacy',
+    intro: 'Friends of Canil de Portimão (Associação dos Amigos do Canil de Portimão) runs this website. We keep it simple: we only collect what we need to find homes for the dogs and cats.',
+    sections: [
+      { title: 'Visiting this website', text: 'You don’t need an account to look around. We don’t use tracking or advertising cookies, and no analytics tools. Our hosting provider (Cloudflare) briefly handles technical data such as your IP address, to deliver the pages and keep the site safe.' },
+      { title: 'When you get in touch', text: 'If you email us or send us a message on Facebook or Instagram, we only use your details to answer you and to help with an adoption, fostering or volunteering. We never sell them or share them for marketing.' },
+      { title: 'Volunteers', text: 'Volunteers who look after the animals on this site sign in with their Google account. We keep their name and email address to know who may sign in, and a cookie keeps them signed in. A volunteer’s name and photo only appear on the site (for example in the volunteer spotlight) with their permission.' },
+      { title: 'Links to other websites', text: 'Links to Facebook, Instagram, Google Maps and payment pages take you to other websites, which have their own privacy policies.' },
+      { title: 'Your rights', text: 'You can ask us what information we hold about you, or ask us to correct or delete it, by emailing us. You can also complain to the Portuguese data protection authority (CNPD, cnpd.pt).' },
+    ],
+    updated: 'Last updated: December 2026',
+  },
 };
 
 export type PageTexts = typeof en;
@@ -221,6 +234,18 @@ const pt: PageTexts = {
     home: 'Em casa desde {date}',
     more: 'Mostrar mais',
     count: '{n} cães encontraram uma casa',
+  },
+  privacy: {
+    title: 'Privacidade',
+    intro: 'Este site é gerido pelos Friends of Canil de Portimão (Associação dos Amigos do Canil de Portimão). Mantemos tudo simples: só recolhemos o que precisamos para encontrar casas para os cães e gatos.',
+    sections: [
+      { title: 'Visitar este site', text: 'Não precisa de conta para ver o site. Não usamos cookies de rastreamento nem de publicidade, nem ferramentas de estatísticas. O nosso fornecedor de alojamento (Cloudflare) trata brevemente dados técnicos, como o seu endereço IP, para mostrar as páginas e manter o site seguro.' },
+      { title: 'Quando nos contacta', text: 'Se nos enviar um email ou uma mensagem no Facebook ou no Instagram, só usamos os seus dados para lhe responder e para ajudar numa adoção, num acolhimento temporário ou no voluntariado. Nunca os vendemos nem os partilhamos para fins de marketing.' },
+      { title: 'Voluntários', text: 'Os voluntários que tratam dos animais neste site entram com a sua conta Google. Guardamos o nome e o endereço de email para saber quem pode entrar, e um cookie mantém a sessão iniciada. O nome e a fotografia de um voluntário só aparecem no site (por exemplo, no destaque do voluntário) com a sua autorização.' },
+      { title: 'Ligações para outros sites', text: 'As ligações para o Facebook, o Instagram, o Google Maps e páginas de pagamento levam-no para outros sites, que têm as suas próprias políticas de privacidade.' },
+      { title: 'Os seus direitos', text: 'Pode perguntar-nos que dados temos sobre si, ou pedir que os corrijamos ou apaguemos, enviando-nos um email. Também pode apresentar uma queixa à Comissão Nacional de Proteção de Dados (CNPD, cnpd.pt).' },
+    ],
+    updated: 'Última atualização: dezembro de 2026',
   },
 };
 
