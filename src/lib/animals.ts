@@ -146,6 +146,17 @@ export async function adoptedDogs(limit: number): Promise<{ dogs: (Animal & { ad
   };
 }
 
+/** How many dogs have been adopted in all, also those without a photo (they aren't shown). */
+export async function adoptedDogCount(): Promise<number> {
+  const { count, error } = await publicSupabase()
+    .from('animals')
+    .select('id', { count: 'exact', head: true })
+    .eq('species', 'dog')
+    .eq('status', 'adopted');
+  if (error) throw new Error(`Could not count the adopted dogs: ${error.message}`);
+  return count ?? 0;
+}
+
 /** One listed dog by its address name, or null. */
 export async function listedDog(slug: string): Promise<Animal | null> {
   const { data, error } = await publicSupabase()
