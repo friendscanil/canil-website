@@ -219,5 +219,5 @@ The animals currently live in a public Notion database. **Notion will not be use
 7. Portuguese: translations of the interface + auto-translation of `about`
 8. Adopted page, donate page and all other pages from the content inventory
 9. Design polish *(only after everything above works with real data)*
-10. Go-live (planned early January 2027): final Notion import, **copy the volunteers' text changes (`site_texts`, incl. the spotlight and its photo) from DEV to production** (promised to the testers), switch the domain, archive and unpublish Notion
+10. Go-live (planned early January 2027): final Notion import, **copy the volunteers' text changes (`site_texts`, incl. the spotlight and its photo) from DEV to production** (promised to the testers) and the `admins` list, switch the domain, archive and unpublish Notion
 11. Later: online donations and per-animal sponsorship (Stripe), once the association's paperwork is in order
