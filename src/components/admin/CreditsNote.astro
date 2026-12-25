@@ -1,12 +1,18 @@
 ---
-// A warning for volunteers when DeepL's free translation characters are (almost) used up.
-import { LOW_CREDITS, translationCredits } from '../../lib/translate';
+// Notes for volunteers about automatic translation: paused, or DeepL's free characters (almost) used up.
+import { AUTO_TRANSLATE, LOW_CREDITS, translationCredits } from '../../lib/translate';
 
 const credits = await translationCredits();
 const fmt = (n: number) => n.toLocaleString('en-GB');
 ---
 
-{credits && credits.left === 0 && (
+{!AUTO_TRANSLATE && (
+  <p class="mb-4 rounded-2xl bg-cream p-3" role="status">
+    <strong>Automatic translation is paused until the new site goes live.</strong> If you change an English text or story, the
+    Portuguese page shows the English for now. You can still write the Portuguese yourself.
+  </p>
+)}
+{AUTO_TRANSLATE && credits && credits.left === 0 && (
   <p class="mb-4 rounded-2xl bg-red p-3 font-semibold text-white" role="status">
     Automatic translation has stopped: the free DeepL characters are used up. New stories and texts show in English on the
     Portuguese pages until Michiel sorts it out. You can still write the Portuguese yourself.

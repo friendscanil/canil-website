@@ -78,7 +78,7 @@ const box = 'w-full rounded-2xl border border-black/20 bg-white px-4 py-3 text-b
           </summary>
           <textarea name="pt" rows={text.rows} maxlength={MAX_TEXT + 500} class={`${box} mt-2`} aria-label={`${text.label} in Portuguese`} data-loaded={text.pt}>{text.pt}</textarea>
           <p class="mt-1 text-sm text-black/60">
-            Corrected Portuguese is never replaced automatically. Empty it to have it translated again.
+            Corrected Portuguese is never replaced automatically.{translationOn && ' Empty it to have it translated again.'}
           </p>
         </details>
 

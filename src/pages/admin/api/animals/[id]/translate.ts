@@ -9,7 +9,7 @@ export const prerender = false;
 export const POST: APIRoute = async ({ request, cookies, url, params }) => {
   if (!isSameOrigin(request, url)) return fail('Not allowed.', 403);
   if (!isUuid(params.id)) return fail('This dog was not found.', 404);
-  if (!canTranslate()) return fail('Automatic translation is not switched on yet.', 503);
+  if (!canTranslate()) return fail('Automatic translation is paused until the new site goes live.', 503);
 
   const supabase = createSupabase(request, cookies);
   const { data: dog } = await supabase.from('animals').select('about_en').eq('id', params.id).maybeSingle();
