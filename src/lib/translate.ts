@@ -5,12 +5,19 @@ import { env } from 'cloudflare:workers';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
+/**
+ * The on/off switch for all automatic translation. Off while the texts are being rewritten and
+ * tested, to save DeepL characters (Michiel, 2026-12-25). Set to true at go-live, then translate
+ * everything that was changed in the meantime (see the roadmap in CLAUDE.md, step 10).
+ */
+export const AUTO_TRANSLATE: boolean = false;
+
 const deeplKey = () => ((env as unknown as Record<string, string | undefined>).DEEPL_API_KEY ?? '').trim();
 
-/** True when automatic translation is switched on (the DeepL key is set). */
-export const canTranslate = () => deeplKey() !== '';
+/** True when automatic translation is switched on and the DeepL key is set. */
+export const canTranslate = () => AUTO_TRANSLATE && deeplKey() !== '';
 
-/** English → European Portuguese. Returns null when it can't (no key, DeepL down, limit reached). */
+/** English → European Portuguese. Returns null when it can't (switched off, no key, DeepL down, limit reached). */
 export async function toPortuguese(text: string): Promise<string | null> {
   if (!text.trim()) return null;
   return (await toPortugueseMany([text]))?.[0] ?? null;
@@ -18,8 +25,8 @@ export async function toPortuguese(text: string): Promise<string | null> {
 
 /** Several texts in one request, in the same order. Returns null when it can't. */
 export async function toPortugueseMany(texts: string[]): Promise<string[] | null> {
+  if (!canTranslate() || texts.length === 0) return null;
   const key = deeplKey();
-  if (!key || texts.length === 0) return null;
   // Free keys use their own address. Older free keys end in ":fx"; for other keys we try the
   // paid address first, and DeepL answers 403 there if the key belongs to the free one.
   const hosts = key.endsWith(':fx') ? ['api-free.deepl.com'] : ['api.deepl.com', 'api-free.deepl.com'];
